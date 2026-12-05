@@ -610,10 +610,14 @@
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function baseUrl() {
+    if (window.location.protocol === "http:" && window.location.hostname && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)) {
+      return window.location.origin;
+    }
     let u = (st.jwsIp || "http://192.168.4.1").trim().replace(/\/+$/, "");
     if (!/^https?:\/\//i.test(u)) u = "http://" + u;
     return u;
   }
+  const isHttpsBlockedOrigin = (window.location.protocol === "https:");
 
   // ===================== ASTRONOMICAL PRAYER TIME & HIJRI CALCULATOR =====================
   function d2r(d) { return d * Math.PI / 180; }
@@ -754,19 +758,27 @@
         if (d.df_cur_trk != null) live.df_cur_trk = d.df_cur_trk;
         if (d.df_scanned != null) live.df_scanned = d.df_scanned;
         updateConnUI();
-        if (manualTrigger) {
-          showToast("Terhubung ke JWS (" + live.time + ")");
-          render();
-        }
-        return true;
+      if (!ui.onlineInitDone && window.location.protocol === "http:" && window.location.hostname === "192.168.4.1") {
+        ui.onlineInitDone = true;
+        setTimeout(() => { loadAllFromJwsHtml(true); }, 150);
       }
-    } catch (err) {
-      live.online = false;
-      updateConnUI();
       if (manualTrigger) {
-        showToast("Belum terhubung ke WiFi JWS (" + baseUrl() + ")", true);
+        showToast("Terhubung ke JWS (" + live.time + ")");
+        render();
+      }
+      return true;
+    }
+  } catch (err) {
+    live.online = false;
+    updateConnUI();
+    if (manualTrigger) {
+      if (isHttpsBlockedOrigin) {
+        showToast("Diblokir HTTPS! Sambung WiFi JWS_MASJID_WIFI & buka http://192.168.4.1/umat di Safari.", true);
+      } else {
+        showToast("Belum terhubung. Sambungkan WiFi HP ke JWS_MASJID_WIFI lalu coba lagi.", true);
       }
     }
+  }
     return false;
   }
 
@@ -783,9 +795,9 @@
     }
   }
 
-  async function loadAllFromJwsHtml() {
+  async function loadAllFromJwsHtml(silent) {
     try {
-      showToast("Memuat data dari JWS...");
+      if (!silent) showToast("Memuat data dari JWS...");
       const res = await fetch(baseUrl() + "/", { cache: "no-store" });
       const html = await res.text();
       const doc = new DOMParser().parseFromString(html, "text/html");
@@ -829,9 +841,9 @@
       updateDirtyBadge();
       await checkJwsStatus(false);
       render();
-      showToast("Semua data berhasil dimuat dari JWS!");
+      if (!silent) showToast("Semua data berhasil dimuat dari JWS!");
     } catch (e) {
-      showToast("Gagal memuat dari JWS. Pastikan WiFi HP tersambung ke JWS.", true);
+      if (!silent) showToast("Gagal memuat dari JWS. Pastikan WiFi HP tersambung ke JWS.", true);
     }
   }
 
@@ -1277,6 +1289,17 @@
 
     if (ui.tab === "home") {
       html += renderSimCard();
+      if (isHttpsBlockedOrigin) {
+        html += `
+          <div class="card" style="border-color:rgba(250,204,21,0.55);background:rgba(120,53,15,0.28);padding:10px 12px">
+            <div style="font-size:12px;font-weight:800;color:var(--gold)">⚠️ Info Koneksi iPhone (HTTPS → HTTP)</div>
+            <div class="hint" style="margin-top:4px;opacity:0.95">
+              Anda membuka lewat <b>HTTPS (github.io)</b> &amp; WiFi masih 5G/internet. Browser iPhone memblokir koneksi HTTPS ke <b>192.168.4.1</b>.<br/>
+              <b>Cara Konek ke Alat:</b> Matikan/abaikan 5G → sambungkan WiFi iPhone ke <b>JWS_MASJID_WIFI</b> → buka Safari ke <a href="http://192.168.4.1/umat" style="color:var(--gold);font-weight:800">http://192.168.4.1/umat</a>.
+            </div>
+          </div>
+        `;
+      }
       const curMin = nowD.getHours() + nowD.getMinutes() / 60;
       const nextP = pTimes.find(p => p.val > curMin) || pTimes[0];
       const homeItems = [
