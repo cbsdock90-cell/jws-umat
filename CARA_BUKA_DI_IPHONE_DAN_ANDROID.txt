@@ -1,0 +1,47 @@
+========================================================================
+PANDUAN MEMBUKA APLIKASI WEB "JWS UMAT" DI IPHONE, ANDROID & LAPTOP
+========================================================================
+
+File utama aplikasi ini adalah:  index.html
+Seluruh tampilan, kalkulator jadwal sholat, simulator LED P5 RGB, dan
+koneksi ke JWS ESP32 (192.168.4.1) sudah tergabung di dalam satu file
+index.html sehingga bisa jalan TANPA INTERNET (100% Offline).
+
+------------------------------------------------------------------------
+1. CARA BUKA DI IPHONE / IPAD (iOS)
+------------------------------------------------------------------------
+Catatan Penting Sistem Apple iOS:
+Aplikasi bawaan "Files / File" di iPhone memakai mode pratinjau cepat
+("Quick Look") yang kadang membatasi tombol interaktif JavaScript
+jika file HTML hanya diklik langsung di dalam app Files.
+
+Agar tombol & koneksi ke 192.168.4.1 berjalan penuh 100% di iPhone:
+* OPSI A (PALING MUDAH - PAKAI APLIKASI GRATIS DI APP STORE):
+  1. Salin folder "JWS_UMAT_WebApp" ke iPhone (via AirDrop / iCloud Drive / Kabel).
+  2. Install aplikasi browser/viewer file lokal gratis seperti
+     "Documents by Readdle" (atau "Koder") dari App Store.
+  3. Hubungkan WiFi iPhone ke:  JWS_MASJID_WIFI  (Password: 12345678).
+  4. Buka index.html lewat aplikasi Documents tersebut -> langsung tampil
+     penuh seperti aplikasi iPhone dan langsung terhubung ke JWS!
+
+* OPSI B (LEWAT SAFARI + ADD TO HOME SCREEN):
+  - Jika dibuka lewat server lokal / hosting (atau Safari iOS yang mengizinkan),
+    tekan ikon Share (Kotak Panah Atas) -> pilih "Add to Home Screen"
+    ("Tambah ke Layar Utama"), maka ikon "JWS UMAT" akan muncul di Home Screen
+    iPhone seperti aplikasi asli.
+
+------------------------------------------------------------------------
+2. CARA BUKA DI HP ANDROID
+------------------------------------------------------------------------
+1. Salin folder "JWS_UMAT_WebApp" ke penyimpanan HP Android.
+2. Sambungkan WiFi HP ke:  JWS_MASJID_WIFI  (Password: 12345678).
+3. Ketuk file index.html -> pilih buka dengan Google Chrome / Browser.
+4. Aplikasi langsung terbuka dan otomatis terhubung ke http://192.168.4.1.
+
+------------------------------------------------------------------------
+3. CARA BUKA DI LAPTOP / PC (WINDOWS / MAC)
+------------------------------------------------------------------------
+1. Sambungkan WiFi laptop ke:  JWS_MASJID_WIFI  (Password: 12345678).
+2. Klik ganda (double-click) file index.html untuk langsung membukanya
+   di Chrome, Edge, atau Safari.
+========================================================================

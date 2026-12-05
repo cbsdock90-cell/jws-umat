@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JWS UMAT" />
+  <meta name="theme-color" content="#061812" />
+  <title>JWS UMAT - Kontrol Jam Sholat P5 RGB</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #051610;
+      --bg2: #0a231a;
+      --card: #0d2c21;
+      --card2: #12382b;
+      --border: #194d3b;
+      --border-hi: #22c55e;
+      --gold: #facc15;
+      --gold-dim: rgba(250, 204, 21, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.16);
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --muted2: #6ee7b7;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at top, #0b2d21 0%, var(--bg) 55%, #030e0a 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body {
+      padding-top: calc(58px + var(--safe-top));
+      padding-bottom: calc(134px + var(--safe-bot));
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+      padding: calc(8px + var(--safe-top)) 14px 8px;
+      background: rgba(5, 22, 16, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .brand-txt h1 { margin: 0; font-size: 14px; font-weight: 800; color: var(--gold); letter-spacing: 0.3px; }
+    .brand-txt p { margin: 0; font-size: 10px; color: #a7f3d0; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill-status {
+      font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: #a7f3d0;
+    }
+    .pill-status.online { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #6ee7b7; }
+    .pill-status.offline { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+    .pill-status.dirty { background: rgba(250, 204, 21, 0.2); border-color: var(--gold); color: var(--gold); }
+    .dot-pulse { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    /* MAIN CONTAINER */
+    .app-wrap { max-width: 560px; margin: 0 auto; padding: 10px 12px; }
+
+    /* LED MATRIX SIMULATOR */
+    .sim-card {
+      background: linear-gradient(180deg, #0b261d 0%, #071b14 100%);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 10px; margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .sim-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+    .sim-title { font-size: 11px; font-weight: 700; color: var(--gold); display: flex; align-items: center; gap: 6px; }
+    .sim-actions { display: flex; align-items: center; gap: 6px; }
+    .btn-mini {
+      background: var(--card2); color: #d1fae5; border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .btn-mini:active { transform: scale(0.95); }
+    .led-frame {
+      background: #030504; border: 2px solid #1f2937; border-radius: 10px;
+      padding: 6px; display: flex; justify-content: center; align-items: center;
+      box-shadow: inset 0 0 14px rgba(0,0,0,0.9);
+      overflow: hidden;
+    }
+    canvas#ledCanvas { width: 100%; height: auto; display: block; border-radius: 4px; image-rendering: pixelated; }
+    .sim-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 10px; color: #a7f3d0; opacity: 0.85; }
+
+    /* SECTION HEADER & ICON GRID */
+    .tab-intro {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 4px 2px 10px;
+    }
+    .tab-intro h2 { margin: 0; font-size: 15px; font-weight: 800; color: var(--gold); }
+    .tab-intro span { font-size: 11px; color: #a7f3d0; opacity: 0.8; }
+
+    .icon-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      animation: fadeSlide 0.22s ease-out;
+    }
+    .menu-tile {
+      background: linear-gradient(155deg, rgba(16, 56, 42, 0.92), rgba(9, 32, 24, 0.96));
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 13px 12px; text-align: left; color: var(--text);
+      cursor: pointer; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      min-height: 112px; transition: transform 0.12s, border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+    }
+    .menu-tile:active { transform: scale(0.96); border-color: var(--gold); }
+    .tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .tile-icon {
+      width: 42px; height: 42px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .ic-em { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    .ic-gd { background: rgba(250, 204, 21, 0.16); color: #fde047; border-color: rgba(250, 204, 21, 0.35); }
+    .ic-bl { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border-color: rgba(59, 130, 246, 0.35); }
+    .ic-pk { background: rgba(236, 72, 153, 0.18); color: #f472b6; border-color: rgba(236, 72, 153, 0.35); }
+    .ic-cy { background: rgba(6, 182, 212, 0.18); color: #22d3ee; border-color: rgba(6, 182, 212, 0.35); }
+    .ic-or { background: rgba(249, 115, 22, 0.18); color: #fb923c; border-color: rgba(249, 115, 22, 0.35); }
+    .tile-arrow { color: #6ee7b7; font-size: 16px; font-weight: 700; opacity: 0.7; }
+    .tile-title { margin: 0 0 3px; font-size: 13px; font-weight: 800; color: #fff; line-height: 1.25; }
+    .tile-sub {
+      font-size: 11px; color: #a7f3d0; opacity: 0.88;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .color-dots { display: inline-flex; gap: 4px; align-items: center; }
+    .cdot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.45); display: inline-block; }
+
+    /* SUBMENU VIEW */
+    .subview { animation: fadeSlide 0.2s ease-out; }
+    .sub-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 8px;
+    }
+    .btn-back {
+      background: var(--card2); color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 11px; padding: 7px 11px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+    }
+    .btn-back:active { transform: scale(0.95); }
+    .sub-title-wrap h3 { margin: 0; font-size: 14px; font-weight: 800; color: #fff; }
+    .sub-title-wrap p { margin: 0; font-size: 11px; color: #a7f3d0; opacity: 0.8; }
+
+    .quick-pills {
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .quick-pills::-webkit-scrollbar { display: none; }
+    .qpill {
+      flex: 0 0 auto; padding: 6px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      background: var(--card); color: #a7f3d0; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .qpill.active {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(16, 185, 129, 0.24));
+      border-color: var(--gold); color: var(--gold);
+    }
+
+    /* CARDS & FORM CONTROLS */
+    .card {
+      background: linear-gradient(180deg, var(--card) 0%, var(--bg2) 100%);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; margin-bottom: 10px;
+    }
+    .card h4 { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: var(--gold); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    label.lbl { display: block; font-size: 11px; font-weight: 700; color: #a7f3d0; margin: 8px 0 5px; }
+    input[type="text"], input[type="number"], input[type="time"], input[type="date"], select, textarea {
+      width: 100%; background: #04120d; color: #fff;
+      border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 11px; font-size: 13px; font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
+    textarea { min-height: 68px; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    /* BUTTONS & SWITCHES */
+    .btn {
+      width: 100%; padding: 11px 12px; border: none; border-radius: 12px;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-em { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-gd { background: linear-gradient(135deg, #facc15, #eab308); color: #052e16; }
+    .btn-bl { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
+    .btn-rd { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+    .btn-am { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .btn-ghost { background: var(--card2); color: #d1fae5; border: 1px solid var(--border); }
+
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(4, 18, 13, 0.7); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
+    }
+    .switch-row span { font-size: 12px; font-weight: 700; color: #ecfdf5; }
+    .switch-row small { display: block; font-size: 10px; color: #a7f3d0; opacity: 0.75; font-weight: 400; }
+    .tgl {
+      position: relative; width: 48px; height: 27px; flex-shrink: 0;
+      background: #1f2937; border-radius: 999px; border: 1px solid #374151; cursor: pointer; transition: 0.2s;
+    }
+    .tgl::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 21px; height: 21px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .tgl.on { background: #10b981; border-color: #34d399; }
+    .tgl.on::after { left: 23px; }
+
+    /* STEPPERS & CHIPS */
+    .stepper {
+      display: flex; align-items: center; gap: 6px;
+      background: #04120d; border: 1px solid var(--border); border-radius: 11px; padding: 4px;
+    }
+    .stp-btn {
+      width: 36px; height: 34px; border-radius: 8px; border: none;
+      background: var(--card2); color: var(--gold); font-size: 17px; font-weight: 800; cursor: pointer;
+    }
+    .stp-btn:active { transform: scale(0.92); }
+    .stp-val { flex: 1; text-align: center; font-size: 14px; font-weight: 800; color: #fff; }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      background: #04120d; color: #a7f3d0; border: 1px solid var(--border); cursor: pointer;
+    }
+    .chip.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .chip.on-em { background: var(--emerald-dim); border-color: var(--emerald); color: #6ee7b7; }
+
+    /* PRAYER GRID */
+    .prayer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pbox {
+      background: #04120d; border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 6px; text-align: center;
+    }
+    .pbox.next { border-color: var(--gold); background: rgba(250, 204, 21, 0.08); }
+    .pbox .pn { font-size: 10px; font-weight: 700; color: #6ee7b7; letter-spacing: 0.4px; }
+    .pbox .pt { font-size: 16px; font-weight: 800; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* COLOR & KALIGRAFI CARDS */
+    .color-card {
+      background: #04120d; border: 1px solid var(--border); border-radius: 12px; padding: 9px; margin-bottom: 8px;
+    }
+    .color-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .color-head span { font-size: 12px; font-weight: 700; }
+    input[type="color"] { width: 44px; height: 32px; border: 1px solid var(--border); border-radius: 8px; background: none; padding: 2px; cursor: pointer; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); cursor: pointer; }
+    .option-card {
+      background: #04120d; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; cursor: pointer; text-align: center;
+    }
+    .option-card.active { border-color: var(--gold); background: rgba(250, 204, 21, 0.1); box-shadow: 0 0 0 1px var(--gold); }
+
+    /* SD TRACK ROWS */
+    .trk-row {
+      background: #04120d; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 8px;
+    }
+    .trk-row.playing { border-color: var(--emerald); background: rgba(16, 185, 129, 0.1); }
+    .trk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .trk-badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+    .tbadge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .tb-pre { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.45); }
+    .tb-adz { background: rgba(59, 130, 246, 0.22); color: #bfdbfe; border: 1px solid rgba(59, 130, 246, 0.45); }
+    .tb-sub { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.45); }
+
+    /* STICKY SAVE + BOTTOM NAV */
+    .save-dock {
+      position: fixed; left: 0; right: 0; bottom: calc(60px + var(--safe-bot)); z-index: 55;
+      padding: 6px 12px;
+      background: linear-gradient(180deg, rgba(5, 22, 16, 0) 0%, rgba(5, 22, 16, 0.96) 35%);
+      pointer-events: none;
+    }
+    .save-dock-inner { max-width: 560px; margin: 0 auto; pointer-events: auto; }
+    .btn-save-main {
+      width: 100%; padding: 12px 16px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #facc15, #eab308); color: #052e16;
+      font-size: 14px; font-weight: 900; letter-spacing: 0.3px; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(250, 204, 21, 0.28);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-save-main:active { transform: scale(0.98); }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      padding: 6px 4px calc(6px + var(--safe-bot));
+      background: rgba(5, 22, 16, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-btn {
+      background: none; border: none; color: #6ee7b7; opacity: 0.7;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10px; font-weight: 700; padding: 4px 2px; cursor: pointer;
+    }
+    .nav-btn .ni { font-size: 19px; line-height: 1.1; }
+    .nav-btn.active { color: var(--gold); opacity: 1; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; top: calc(64px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      z-index: 90; background: #064e3b; color: #fff; border: 1px solid #34d399;
+      padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45); max-width: 90%; text-align: center;
+      display: none;
+    }
+    .toast.err { background: #7f1d1d; border-color: #f87171; }
+    .toast.show { display: block; animation: fadeSlide 0.18s ease-out; }
+    .hint { font-size: 11px; color: #a7f3d0; opacity: 0.82; line-height: 1.45; margin-top: 6px; }
+    .counter { font-size: 10px; color: #6ee7b7; float: right; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🕌</div>
+      <div class="brand-txt">
+        <h1>JWS UMAT</h1>
+        <p id="hdrSubtitle">Kontrol JWS P5 RGB • 192.168.4.1</p>
+      </div>
+    </div>
+    <div class="top-badges">
+      <button class="pill-status dirty" id="dirtyBadge" style="display:none" onclick="saveAllToJWS()">● Belum Disimpan</button>
+      <button class="pill-status offline" id="connBadge" onclick="checkJwsStatus(true)">
+        <span class="dot-pulse"></span><span id="connText">Offline</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="toast" id="toastEl"></div>
+
+  <main class="app-wrap" id="appRoot"></main>
+
+  <!-- STICKY SAVE BUTTON -->
+  <div class="save-dock">
+    <div class="save-dock-inner">
+      <button class="btn-save-main" onclick="saveAllToJWS()">💾 SIMPAN &amp; KIRIM KE JWS</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ni">🏠</span><span>Beranda</span></button>
+    <button class="nav-btn" data-tab="panel" onclick="switchTab('panel')"><span class="ni">🖥️</span><span>Panel</span></button>
+    <button class="nav-btn" data-tab="masjid" onclick="switchTab('masjid')"><span class="ni">🕌</span><span>Masjid</span></button>
+    <button class="nav-btn" data-tab="iqomah" onclick="switchTab('iqomah')"><span class="ni">⏱️</span><span>Iqomah</span></button>
+    <button class="nav-btn" data-tab="lokasi" onclick="switchTab('lokasi')"><span class="ni">📍</span><span>Lokasi</span></button>
+  </nav>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "jws_umat_webapp_v2";
+  const LABEL_KEY   = "jws_umat_sd_labels_v2";
+
+  const DEFAULT_STATE = {
+    jwsIp: "http://192.168.4.1",
+    panelSize: "2",     // 1, 2, 3, 4, 2x3
+    CHAIN_MODE: 1,
+    JM_MODEL: 2,
+    BL: 120,
+    BZ: 1,
+    SI: 1,
+    ST: 1,
+    SU: 1,
+
+    // Colors
+    COL_JAM: "#00FF00",
+    COL_SHOLAT_N: "#1E5AFF",
+    COL_SHOLAT_T: "#FF148C",
+    COL_INFO: "#FFD700",
+
+    // Fonts
+    FONT_JAM: 1,
+    FONT_SHOLAT: 1,
+    FONT_INFO: 1,
+
+    // Kaligrafi
+    KAL_STYLE: 1,
+    COL_KAL_TXT: "#23F582",
+    COL_KAL_FRM: "#FFE15A",
+    COL_KAL_ACC: "#FF82EB",
+    COL_KAL_SUB: "#1E6EFF",
+
+    // Sleep Timer
+    PWR_EN: 0,
+    OFF_TIME: "22:00",
+    ON_TIME: "03:30",
+
+    // DFPlayer Audio & MicroSD
+    DF_EN: 1,
+    DF_VOL: 24,
+    DF_PRE_EN: 1,
+    DF_PRE_MIN: 10,
+    DF_PRE_MASK: 31,
+    DF_PRE_TRK: 3,
+    DF_ADZ_TRK: 1,
+    DF_SUBUH_TRK: 2,
+    DF_TOTAL: 10,
+
+    // Masjid & Info
+    MT: 1,
+    CMN: "AL-IKHLAS",
+    CN1: "Lurus dan Rapatkan Shaf Sholat Berjamaah",
+    CN2: "Mohon Alat Komunikasi / HP Dinonaktifkan",
+    CN3: "Sholat Berjamaah Lebih Utama 27 Derajat",
+    CSM: "Lurus dan Rapatkan Shaf",
+    CJM: "Harap Tenang Saat Khutbah Jumat",
+
+    // Iqomah & Koreksi
+    I1: 10, I4: 10, I5: 10, I6: 7, I7: 10,
+    SO: 10, JM: 30, IH: 2,
+    K1: 0, K4: 0, K5: 0, K6: 0, K7: 0, CH: 0,
+
+    // Lokasi
+    LA: -7.9419, LO: 112.6227, AL: 510, TZ: 7
+  };
+
+  let st = loadState();
+  let trackLabels = loadTrackLabels();
+  let live = {
+    online: false,
+    rtc: 0,
+    time: "--:--:--",
+    date: "",
+    dow: 1,
+    temp: 28,
+    sleeping: 0,
+    df_playing: 0,
+    df_cur_trk: 0,
+    df_scanned: 0,
+    simTestMode: "normal" // normal, adzan, iqomah
+  };
+
+  let ui = {
+    tab: "home",
+    sub: { home: null, panel: null, masjid: null, iqomah: null, lokasi: null },
+    showSim: true,
+    dirty: false,
+    scrollX: 0,
+    sdFiles: buildSdFiles(st.DF_TOTAL)
+  };
+
+  const CITIES = [
+    ["DKI Jakarta & Sekitarnya (WIB)", -6.2088, 106.8456, 15, 7],
+    ["Bandung - Jawa Barat (WIB)", -6.9175, 107.6191, 768, 7],
+    ["Bogor / Depok / Bekasi (WIB)", -6.5971, 106.8060, 265, 7],
+    ["Tangerang / Serang - Banten (WIB)", -6.1783, 106.6319, 18, 7],
+    ["Cirebon - Jawa Barat (WIB)", -6.7320, 108.5523, 10, 7],
+    ["Semarang - Jawa Tengah (WIB)", -6.9667, 110.4167, 10, 7],
+    ["Solo / Surakarta (WIB)", -7.5666, 110.8166, 105, 7],
+    ["Purwokerto / Banyumas (WIB)", -7.4243, 109.2391, 75, 7],
+    ["DI Yogyakarta (WIB)", -7.7956, 110.3695, 114, 7],
+    ["Surabaya / Sidoarjo / Gresik (WIB)", -7.2575, 112.7521, 10, 7],
+    ["Malang / Batu - Jawa Timur (WIB)", -7.9419, 112.6227, 510, 7],
+    ["Kediri / Blitar / Tulungagung (WIB)", -7.8166, 112.0114, 67, 7],
+    ["Madiun / Ponorogo / Magetan (WIB)", -7.6298, 111.5239, 65, 7],
+    ["Jember / Banyuwangi (WIB)", -8.1724, 113.7007, 89, 7],
+    ["Banda Aceh (WIB)", 5.5483, 95.3238, 10, 7],
+    ["Medan - Sumatera Utara (WIB)", 3.5952, 98.6722, 25, 7],
+    ["Padang - Sumatera Barat (WIB)", -0.9471, 100.4172, 10, 7],
+    ["Pekanbaru - Riau (WIB)", 0.5071, 101.4478, 15, 7],
+    ["Batam - Kepulauan Riau (WIB)", 1.1301, 104.0529, 15, 7],
+    ["Jambi (WIB)", -1.6101, 103.6131, 18, 7],
+    ["Bengkulu (WIB)", -3.8004, 102.2655, 15, 7],
+    ["Palembang - Sumatera Selatan (WIB)", -2.9761, 104.7754, 12, 7],
+    ["Pangkalpinang - Bangka Belitung (WIB)", -2.1316, 106.1169, 20, 7],
+    ["Bandar Lampung (WIB)", -5.4292, 105.2610, 50, 7],
+    ["Pontianak - Kalimantan Barat (WIB)", -0.0263, 109.3425, 10, 7],
+    ["Palangkaraya - Kalimantan Tengah (WIB)", -2.2136, 113.9108, 20, 7],
+    ["Banjarmasin - Kalimantan Selatan (WITA)", -3.3194, 114.5908, 10, 8],
+    ["Balikpapan / Samarinda - Kaltim (WITA)", -1.2379, 116.8529, 15, 8],
+    ["Tarakan - Kalimantan Utara (WITA)", 3.3000, 117.6333, 10, 8],
+    ["Denpasar - Bali (WITA)", -8.6705, 115.2126, 15, 8],
+    ["Mataram - NTB (WITA)", -8.5833, 116.1167, 25, 8],
+    ["Kupang - NTT (WITA)", -10.1772, 123.6070, 30, 8],
+    ["Makassar - Sulawesi Selatan (WITA)", -5.1477, 119.4327, 10, 8],
+    ["Palu - Sulawesi Tengah (WITA)", -0.8917, 119.8707, 15, 8],
+    ["Kendari - Sulawesi Tenggara (WITA)", -3.9985, 122.5130, 20, 8],
+    ["Gorontalo (WITA)", 0.5435, 123.0568, 15, 8],
+    ["Manado - Sulawesi Utara (WITA)", 1.4748, 124.8421, 15, 8],
+    ["Ternate - Maluku Utara (WIT)", 0.7893, 127.3637, 15, 9],
+    ["Ambon - Maluku (WIT)", -3.6954, 128.1814, 15, 9],
+    ["Sorong - Papua Barat Daya (WIT)", -0.8762, 131.2558, 15, 9],
+    ["Jayapura - Papua (WIT)", -2.5337, 140.7181, 20, 9]
+  ];
+
+  const ISLAMIC_TEMPLATES = [
+    "Lurus dan Rapatkan Shaf, Matikan atau Senyapkan HP Saat Sholat Berjamaah",
+    "Mohon Alat Komunikasi / HP Dinonaktifkan Demi Kekhusyukan Ibadah",
+    "Sholat Berjamaah Lebih Utama 27 Derajat Dibanding Sholat Sendirian",
+    "Selamat Datang Para Tamu Allah, Jagalah Kebersihan dan Ketertiban Masjid",
+    "Harap Tenang Saat Khatib Sedang Menyampaikan Khutbah Jumat",
+    "Mari Perbanyak Istighfar, Dzikir, dan Sholawat Sebelum Waktu Sholat Tiba",
+    "Barangsiapa Membangun Masjid Karena Allah, Allah Bangunkan Rumah di Surga"
+  ];
+
+  const COLOR_THEMES = [
+    { name: "Default Klasik", j: "#00FF00", sn: "#1E5AFF", st: "#FF148C", i: "#FFD700" },
+    { name: "Emas Masjid", j: "#FFD746", sn: "#1EF078", st: "#FF32D2", i: "#00D7FF" },
+    { name: "Emerald Cyan", j: "#22FF88", sn: "#00E5FF", st: "#FFE040", i: "#FFFFFF" },
+    { name: "Elegan Putih", j: "#FFFFFF", sn: "#38BDF8", st: "#F472B6", i: "#FACC15" },
+    { name: "Merah Emas", j: "#FF3B30", sn: "#FFD60A", st: "#30D158", i: "#64D2FF" }
+  ];
+
+  const KAL_THEMES = [
+    { name: "Emerald Sabit", t: "#23F582", f: "#14D25A", a: "#FFE15A", s: "#1E6EFF" },
+    { name: "Ketupat Meriah", t: "#FFAFFF", f: "#FFE15A", a: "#FF82EB", s: "#1E6EFF" },
+    { name: "Medali Emas", t: "#FAE1FF", f: "#14D25A", a: "#DCC346", s: "#1E6EFF" },
+    { name: "Kufi Cyan", t: "#FAE1FF", f: "#00D2FF", a: "#00D2FF", s: "#0F4C81" },
+    { name: "Emas Kerajaan", t: "#FFD700", f: "#FFB300", a: "#FFF3B0", s: "#78350F" },
+    { name: "Nusantara", t: "#FFFFFF", f: "#FF1E1E", a: "#FFD700", s: "#991B1B" },
+    { name: "Ungu Neon", t: "#F0ABFC", f: "#A855F7", a: "#22D3EE", s: "#3B0764" }
+  ];
+
+  const SWATCHES = ["#00FF00","#23F582","#FFD700","#00D7FF","#1E5AFF","#FF148C","#FF3B30","#FFFFFF","#A855F7","#FB923C"];
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
+    } catch (e) {}
+    return Object.assign({}, DEFAULT_STATE);
+  }
+  function saveLocal(markDirty) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+    if (markDirty) {
+      ui.dirty = true;
+      updateDirtyBadge();
+    }
+  }
+  function loadTrackLabels() {
+    try {
+      const raw = localStorage.getItem(LABEL_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { 1: "Adzan Umum", 2: "Adzan Subuh", 3: "Tarhim / Bacaan Sebelum Adzan" };
+  }
+  function saveTrackLabels() {
+    try { localStorage.setItem(LABEL_KEY, JSON.stringify(trackLabels)); } catch (e) {}
+  }
+  function buildSdFiles(total) {
+    const n = Math.max(1, Math.min(100, parseInt(total, 10) || 10));
+    const arr = [];
+    for (let i = 1; i <= n; i++) {
+      arr.push({ trk: i, code: String(i).padStart(4, "0") + ".mp3" });
+    }
+    return arr;
+  }
+
+  function showToast(msg, isErr) {
+    const el = document.getElementById("toastEl");
+    el.textContent = msg;
+    el.className = "toast show" + (isErr ? " err" : "");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { el.className = "toast"; }, 3200);
+  }
+
+  function updateDirtyBadge() {
+    const b = document.getElementById("dirtyBadge");
+    if (b) b.style.display = ui.dirty ? "inline-flex" : "none";
+  }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function baseUrl() {
+    let u = (st.jwsIp || "http://192.168.4.1").trim().replace(/\/+$/, "");
+    if (!/^https?:\/\//i.test(u)) u = "http://" + u;
+    return u;
+  }
+
+  // ===================== ASTRONOMICAL PRAYER TIME & HIJRI CALCULATOR =====================
+  function d2r(d) { return d * Math.PI / 180; }
+  function r2d(r) { return r * 180 / Math.PI; }
+  function fixAngle(a) { a = a - 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; }
+  function fixHour(h) { h = h - 24 * Math.floor(h / 24); return h < 0 ? h + 24 : h; }
+
+  function calcPrayerTimes(dateObj) {
+    const y = dateObj.getFullYear(), m = dateObj.getMonth() + 1, d = dateObj.getDate();
+    let yy = y, mm = m;
+    if (mm <= 2) { yy -= 1; mm += 12; }
+    const A = Math.floor(yy / 100);
+    const B = 2 - A + Math.floor(A / 4);
+    const jd = Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + B - 1524.5;
+
+    function sunPos(j) {
+      const D = j - 2451545.0;
+      const g = fixAngle(357.529 + 0.98560028 * D);
+      const q = fixAngle(280.459 + 0.98564736 * D);
+      const L = fixAngle(q + 1.915 * Math.sin(d2r(g)) + 0.020 * Math.sin(d2r(2 * g)));
+      const e = 23.439 - 0.00000036 * D;
+      const decl = r2d(Math.asin(Math.sin(d2r(e)) * Math.sin(d2r(L))));
+      const RA = r2d(Math.atan2(Math.cos(d2r(e)) * Math.sin(d2r(L)), Math.cos(d2r(L)))) / 15.0;
+      const eqt = q / 15.0 - fixHour(RA);
+      return { decl, eqt };
+    }
+
+    const lat = parseFloat(st.LA) || -7.9419;
+    const lng = parseFloat(st.LO) || 112.6227;
+    const tz  = parseFloat(st.TZ) || 7;
+    const alt = parseFloat(st.AL) || 0;
+    const dip = 0.0347 * Math.sqrt(Math.max(0, alt));
+    const sp0 = sunPos(jd + 0.5 - lng / 360.0);
+    const midDay = fixHour(12 + tz - lng / 15.0 - sp0.eqt);
+
+    function sunAngleTime(angle, isMorning) {
+      const decl = sp0.decl;
+      const num = -Math.sin(d2r(angle)) - Math.sin(d2r(lat)) * Math.sin(d2r(decl));
+      const den = Math.cos(d2r(lat)) * Math.cos(d2r(decl));
+      const v = Math.max(-1, Math.min(1, num / den));
+      const t = r2d(Math.acos(v)) / 15.0;
+      return midDay + (isMorning ? -t : t);
+    }
+
+    function asrTime() {
+      const decl = sp0.decl;
+      const angle = -r2d(Math.atan(1.0 / (1.0 + Math.tan(Math.abs(d2r(lat - decl))))));
+      return sunAngleTime(angle, false);
+    }
+
+    const iht = (parseInt(st.IH, 10) || 2) / 60.0;
+    const subuh   = sunAngleTime(20, true) + iht + ((parseInt(st.K1, 10) || 0) / 60.0);
+    const imsak   = subuh - (10.0 / 60.0);
+    const terbit  = sunAngleTime(0.833 + dip, true);
+    const dhuha   = sunAngleTime(-4.5, true);
+    const dzuhur  = midDay + iht + ((parseInt(st.K4, 10) || 0) / 60.0);
+    const ashar   = asrTime() + iht + ((parseInt(st.K5, 10) || 0) / 60.0);
+    const maghrib = sunAngleTime(0.833 + dip, false) + iht + ((parseInt(st.K6, 10) || 0) / 60.0);
+    const isya    = sunAngleTime(18, false) + iht + ((parseInt(st.K7, 10) || 0) / 60.0);
+
+    function fmt(h) {
+      const hh = fixHour(h);
+      const mins = Math.round(hh * 60);
+      return pad2(Math.floor(mins / 60) % 24) + ":" + pad2(mins % 60);
+    }
+    return [
+      { idx: 0, name: "IMSAK", val: imsak, str: fmt(imsak) },
+      { idx: 1, name: "SUBUH", val: subuh, str: fmt(subuh) },
+      { idx: 2, name: "TERBIT", val: terbit, str: fmt(terbit) },
+      { idx: 3, name: "DHUHA", val: dhuha, str: fmt(dhuha) },
+      { idx: 4, name: "DZUHUR", val: dzuhur, str: fmt(dzuhur) },
+      { idx: 5, name: "ASHAR", val: ashar, str: fmt(ashar) },
+      { idx: 6, name: "MAGRIB", val: maghrib, str: fmt(maghrib) },
+      { idx: 7, name: "ISYA", val: isya, str: fmt(isya) }
+    ];
+  }
+
+  function getHijriString(dateObj) {
+    const corr = parseInt(st.CH, 10) || 0;
+    const dAdj = new Date(dateObj.getTime() + corr * 86400000);
+    try {
+      const f = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" });
+      return f.format(dAdj);
+    } catch (e) {
+      return dAdj.toLocaleDateString("id-ID");
+    }
+  }
+
+  // ===================== ESP32 HTTP COMMUNICATION =====================
+  async function checkJwsStatus(manualTrigger) {
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 3000);
+      const res = await fetch(baseUrl() + "/status", { signal: ctrl.signal, cache: "no-store" });
+      clearTimeout(tm);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const d = await res.json();
+      if (d && d.ok) {
+        live.online = true;
+        live.rtc = d.rtc ? 1 : 0;
+        live.time = d.time || live.time;
+        live.date = d.date || live.date;
+        live.dow  = d.dow || 1;
+        if (d.temp != null) live.temp = d.temp;
+        if (d.sleeping != null) live.sleeping = d.sleeping;
+
+        if (!ui.dirty) {
+          if (d.col_jam) st.COL_JAM = d.col_jam;
+          if (d.col_sholat_n) st.COL_SHOLAT_N = d.col_sholat_n;
+          if (d.col_sholat_t) st.COL_SHOLAT_T = d.col_sholat_t;
+          if (d.col_info) st.COL_INFO = d.col_info;
+          if (d.pwr_en != null) st.PWR_EN = d.pwr_en;
+          if (d.off_time) st.OFF_TIME = d.off_time;
+          if (d.on_time) st.ON_TIME = d.on_time;
+          if (d.font_jam) st.FONT_JAM = d.font_jam;
+          if (d.font_sholat) st.FONT_SHOLAT = d.font_sholat;
+          if (d.font_info) st.FONT_INFO = d.font_info;
+          if (d.kal_style != null) st.KAL_STYLE = d.kal_style;
+          if (d.col_kal_txt) st.COL_KAL_TXT = d.col_kal_txt;
+          if (d.col_kal_frm) st.COL_KAL_FRM = d.col_kal_frm;
+          if (d.col_kal_acc) st.COL_KAL_ACC = d.col_kal_acc;
+          if (d.col_kal_sub) st.COL_KAL_SUB = d.col_kal_sub;
+          if (d.df_en != null) st.DF_EN = d.df_en;
+          if (d.df_vol != null) st.DF_VOL = d.df_vol;
+          if (d.df_pre_en != null) st.DF_PRE_EN = d.df_pre_en;
+          if (d.df_pre_min != null) st.DF_PRE_MIN = d.df_pre_min;
+          if (d.df_pre_trk != null) st.DF_PRE_TRK = d.df_pre_trk;
+          if (d.df_adz_trk != null) st.DF_ADZ_TRK = d.df_adz_trk;
+          if (d.df_subuh_trk != null) st.DF_SUBUH_TRK = d.df_subuh_trk;
+          if (d.df_total != null) {
+            st.DF_TOTAL = d.df_total;
+            ui.sdFiles = buildSdFiles(st.DF_TOTAL);
+          }
+          if (d.df_pre_mask != null) st.DF_PRE_MASK = d.df_pre_mask;
+          saveLocal(false);
+        }
+        if (d.df_playing != null) live.df_playing = d.df_playing;
+        if (d.df_cur_trk != null) live.df_cur_trk = d.df_cur_trk;
+        if (d.df_scanned != null) live.df_scanned = d.df_scanned;
+        updateConnUI();
+        if (manualTrigger) {
+          showToast("Terhubung ke JWS (" + live.time + ")");
+          render();
+        }
+        return true;
+      }
+    } catch (err) {
+      live.online = false;
+      updateConnUI();
+      if (manualTrigger) {
+        showToast("Belum terhubung ke WiFi JWS (" + baseUrl() + ")", true);
+      }
+    }
+    return false;
+  }
+
+  function updateConnUI() {
+    const b = document.getElementById("connBadge");
+    const t = document.getElementById("connText");
+    if (!b || !t) return;
+    if (live.online) {
+      b.className = "pill-status online";
+      t.textContent = "Terhubung";
+    } else {
+      b.className = "pill-status offline";
+      t.textContent = "Offline";
+    }
+  }
+
+  async function loadAllFromJwsHtml() {
+    try {
+      showToast("Memuat data dari JWS...");
+      const res = await fetch(baseUrl() + "/", { cache: "no-store" });
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const getVal = (name) => {
+        const el = doc.querySelector("[name='" + name + "']");
+        return el ? el.value : null;
+      };
+      const numKeys = ["MT","BL","IH","SO","JM","I1","I4","I5","I6","I7","BZ","SI","ST","SU","CH","K1","K4","K5","K6","K7","JM_MODEL","CHAIN_MODE","FONT_JAM","FONT_SHOLAT","FONT_INFO","KAL_STYLE","PWR_EN","DF_EN","DF_VOL","DF_PRE_EN","DF_PRE_MIN","DF_PRE_TRK","DF_ADZ_TRK","DF_SUBUH_TRK","DF_TOTAL"];
+      numKeys.forEach(k => {
+        const v = getVal(k);
+        if (v !== null && v !== "") st[k] = parseInt(v, 10);
+      });
+      ["LA","LO","AL","TZ"].forEach(k => {
+        const v = getVal(k);
+        if (v !== null && v !== "") st[k] = parseFloat(v);
+      });
+      ["CMN","CN1","CN2","CN3","CSM","CJM","OFF_TIME","ON_TIME","COL_JAM","COL_SHOLAT_N","COL_SHOLAT_T","COL_INFO","COL_KAL_TXT","COL_KAL_FRM","COL_KAL_ACC","COL_KAL_SUB"].forEach(k => {
+        const v = getVal(k);
+        if (v !== null) st[k] = v;
+      });
+      // Detect panel size from title
+      const ttl = doc.title || "";
+      if (ttl.includes("2x3") || ttl.includes("192x64")) st.panelSize = "2x3";
+      else if (ttl.includes("4 Panel") || ttl.includes("256")) st.panelSize = "4";
+      else if (ttl.includes("3 Panel") || ttl.includes("192")) st.panelSize = "3";
+      else if (ttl.includes("2 Panel") || ttl.includes("128")) st.panelSize = "2";
+      else if (ttl.includes("64x32")) st.panelSize = "1";
+
+      // Read preMask bits if selects present
+      let mask = 0;
+      if (getVal("DF_PRE_S1") === "1") mask |= 1;
+      if (getVal("DF_PRE_S4") === "1") mask |= 2;
+      if (getVal("DF_PRE_S5") === "1") mask |= 4;
+      if (getVal("DF_PRE_S6") === "1") mask |= 8;
+      if (getVal("DF_PRE_S7") === "1") mask |= 16;
+      if (getVal("DF_PRE_S1") !== null) st.DF_PRE_MASK = mask;
+
+      ui.sdFiles = buildSdFiles(st.DF_TOTAL);
+      ui.dirty = false;
+      saveLocal(false);
+      updateDirtyBadge();
+      await checkJwsStatus(false);
+      render();
+      showToast("Semua data berhasil dimuat dari JWS!");
+    } catch (e) {
+      showToast("Gagal memuat dari JWS. Pastikan WiFi HP tersambung ke JWS.", true);
+    }
+  }
+
+  async function savePayloadToJWS(payloadObj, successMsg) {
+    saveLocal(false);
+    const body = new URLSearchParams();
+    Object.keys(payloadObj).forEach(k => body.append(k, String(payloadObj[k])));
+    try {
+      const res = await fetch(baseUrl() + "/saveall?json=1", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+        body: body.toString()
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      ui.dirty = false;
+      updateDirtyBadge();
+      showToast(successMsg || "Pengaturan berhasil disimpan ke JWS!");
+      setTimeout(() => checkJwsStatus(false), 350);
+    } catch (e) {
+      showToast("Tersimpan di HP (Offline). Hubungkan WiFi JWS untuk kirim ke alat.", true);
+    }
+  }
+
+  window.saveAllToJWS = function() {
+    const p = {
+      LA: st.LA, LO: st.LO, AL: st.AL, TZ: st.TZ,
+      MT: st.MT, BL: st.BL, IH: st.IH, SO: st.SO, JM: st.JM,
+      I1: st.I1, I4: st.I4, I5: st.I5, I6: st.I6, I7: st.I7,
+      BZ: st.BZ, SI: st.SI, ST: st.ST, SU: st.SU, CH: st.CH,
+      K1: st.K1, K4: st.K4, K5: st.K5, K6: st.K6, K7: st.K7,
+      JM_MODEL: st.JM_MODEL, CHAIN_MODE: st.CHAIN_MODE,
+      COL_JAM: st.COL_JAM, COL_SHOLAT_N: st.COL_SHOLAT_N, COL_SHOLAT_T: st.COL_SHOLAT_T, COL_INFO: st.COL_INFO,
+      FONT_JAM: st.FONT_JAM, FONT_SHOLAT: st.FONT_SHOLAT, FONT_INFO: st.FONT_INFO,
+      KAL_STYLE: st.KAL_STYLE, COL_KAL_TXT: st.COL_KAL_TXT, COL_KAL_FRM: st.COL_KAL_FRM, COL_KAL_ACC: st.COL_KAL_ACC, COL_KAL_SUB: st.COL_KAL_SUB,
+      PWR_EN: st.PWR_EN, OFF_TIME: st.OFF_TIME, ON_TIME: st.ON_TIME,
+      DF_EN: st.DF_EN, DF_VOL: st.DF_VOL, DF_PRE_EN: st.DF_PRE_EN, DF_PRE_MIN: st.DF_PRE_MIN,
+      DF_PRE_MASK: st.DF_PRE_MASK,
+      DF_PRE_S1: (st.DF_PRE_MASK & 1) ? 1 : 0,
+      DF_PRE_S4: (st.DF_PRE_MASK & 2) ? 1 : 0,
+      DF_PRE_S5: (st.DF_PRE_MASK & 4) ? 1 : 0,
+      DF_PRE_S6: (st.DF_PRE_MASK & 8) ? 1 : 0,
+      DF_PRE_S7: (st.DF_PRE_MASK & 16) ? 1 : 0,
+      DF_PRE_TRK: st.DF_PRE_TRK, DF_ADZ_TRK: st.DF_ADZ_TRK, DF_SUBUH_TRK: st.DF_SUBUH_TRK, DF_TOTAL: st.DF_TOTAL,
+      CMN: st.CMN, CN1: st.CN1, CN2: st.CN2, CN3: st.CN3, CSM: st.CSM, CJM: st.CJM
+    };
+    savePayloadToJWS(p, "Semua pengaturan berhasil dikirim ke JWS!");
+  };
+
+  window.syncPhoneTime = async function() {
+    const d = new Date();
+    const dateStr = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    const timeStr = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    const dow = d.getDay() + 1;
+    await sendSetTime(dateStr, timeStr, dow);
+  };
+
+  window.sendManualTime = async function() {
+    const dEl = document.getElementById("manDate");
+    const tEl = document.getElementById("manTime");
+    const wEl = document.getElementById("manDow");
+    if (!dEl || !tEl) return;
+    const tVal = tEl.value.length === 5 ? tEl.value + ":00" : tEl.value;
+    await sendSetTime(dEl.value, tVal, wEl ? wEl.value : 1);
+  };
+
+  async function sendSetTime(dateStr, timeStr, dow) {
+    const body = new URLSearchParams({ date: dateStr, time: timeStr, dow: String(dow), json: "1" });
+    try {
+      const res = await fetch(baseUrl() + "/settime?json=1", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+        body: body.toString()
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      live.time = timeStr;
+      live.date = dateStr;
+      showToast("Jam JWS berhasil disinkronkan: " + timeStr);
+      checkJwsStatus(false);
+    } catch (e) {
+      showToast("Gagal sinkron jam. Pastikan WiFi HP terhubung ke JWS.", true);
+    }
+  }
+
+  window.sendTestAct = async function(act, extra) {
+    if (act === "adzan" || act === "dfsubuh") live.simTestMode = "adzan";
+    else if (act === "iqomah") live.simTestMode = "iqomah";
+    else if (act === "normal" || act === "wake") live.simTestMode = "normal";
+
+    let q = "act=" + encodeURIComponent(act) + "&json=1";
+    if (extra) q += "&" + extra;
+    try {
+      const res = await fetch(baseUrl() + "/test?" + q, { headers: { "Accept": "application/json" } });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      showToast("Perintah uji dikirim (" + act + ")");
+      setTimeout(() => checkJwsStatus(false).then(renderIfAudio), 420);
+    } catch (e) {
+      showToast("Preview diperbarui (JWS belum terhubung WiFi).", true);
+      render();
+    }
+  };
+
+  window.scanSdList = async function(doScan) {
+    try {
+      const url = baseUrl() + "/sdlist" + (doScan ? "?scan=1" : "");
+      const res = await fetch(url, { cache: "no-store" });
+      const d = await res.json();
+      if (d && d.ok) {
+        if (d.total) st.DF_TOTAL = d.total;
+        if (Array.isArray(d.files) && d.files.length > 0) ui.sdFiles = d.files;
+        else ui.sdFiles = buildSdFiles(st.DF_TOTAL);
+        live.df_scanned = d.scanned ? 1 : 0;
+        live.df_playing = d.playing ? 1 : 0;
+        live.df_cur_trk = d.cur_trk || 0;
+        saveLocal(false);
+        render();
+        showToast(doScan ? ("Scan MicroSD selesai: " + st.DF_TOTAL + " file") : "Daftar track MicroSD diperbarui");
+      }
+    } catch (e) {
+      showToast("Gagal membaca /sdlist dari JWS (WiFi belum terhubung).", true);
+    }
+  };
+
+  function renderIfAudio() {
+    if ((ui.tab === "panel" && ui.sub.panel === "audio") || (ui.tab === "home" && ui.sub.home === "test")) {
+      render();
+    }
+  }
+
+  // ===================== LED MATRIX CANVAS SIMULATOR =====================
+  function drawLedMatrix() {
+    const cvs = document.getElementById("ledCanvas");
+    if (!cvs) return;
+    const dims = { "1": [64, 32], "2": [128, 32], "3": [192, 32], "4": [256, 32], "2x3": [192, 64] };
+    const [w, h] = dims[st.panelSize] || [128, 32];
+    const scale = w >= 192 ? 3 : 4;
+    if (cvs.width !== w * scale || cvs.height !== h * scale) {
+      cvs.width = w * scale;
+      cvs.height = h * scale;
+    }
+    const ctx = cvs.getContext("2d");
+
+    // Offscreen low-res framebuffer for authentic LED dot matrix look
+    if (!window.__fb || window.__fb.width !== w || window.__fb.height !== h) {
+      window.__fb = document.createElement("canvas");
+      window.__fb.width = w;
+      window.__fb.height = h;
+    }
+    const f = window.__fb.getContext("2d");
+    f.fillStyle = "#000000";
+    f.fillRect(0, 0, w, h);
+
+    const nowD = new Date();
+    const hh = pad2(nowD.getHours()), mm = pad2(nowD.getMinutes()), ss = pad2(nowD.getSeconds());
+    const blink = (nowD.getSeconds() % 2 === 0);
+    const pTimes = calcPrayerTimes(nowD);
+    const curSholat = pTimes[Math.floor(nowD.getSeconds() / 4) % pTimes.length];
+    const runMsg = ((st.MT == 1 ? "MASJID " : st.MT == 2 ? "MUSHOLLA " : "SURAU ") + st.CMN + "  *  " + st.CN1).toUpperCase();
+
+    if (live.simTestMode === "adzan") {
+      f.fillStyle = "#ffffff";
+      f.font = "bold 9px monospace";
+      f.textAlign = "center";
+      if (blink) {
+        f.fillText("ADZAN", w / 2, h / 2 - 2);
+        f.fillStyle = "#ef4444";
+        f.fillText("DZUHUR", w / 2, h / 2 + 10);
+      }
+    } else if (live.simTestMode === "iqomah") {
+      f.fillStyle = blink ? "#ef4444" : "#22c55e";
+      f.font = "bold 9px monospace";
+      f.textAlign = "center";
+      f.fillText("IQOMAH", w / 2, h / 2 - 2);
+      f.fillStyle = st.COL_JAM;
+      f.fillText("09:" + ss, w / 2, h / 2 + 10);
+    } else {
+      // Draw Ornaments on left/right when applicable
+      const hasOrn = (st.KAL_STYLE > 0) && ((w >= 128 && (st.JM_MODEL == 1)) || (w >= 192 && st.JM_MODEL != 2));
+      if (hasOrn) {
+        drawSimOrnament(f, 1, 0, Math.min(30, h), false);
+        drawSimOrnament(f, w - 31, 0, Math.min(30, h), true);
+      }
+
+      if (w === 64) {
+        // 1 Panel 64x32
+        f.fillStyle = st.COL_JAM;
+        f.font = "bold 11px monospace";
+        f.textAlign = "left";
+        f.fillText(hh + (blink ? ":" : " ") + mm, 1, 12);
+
+        f.fillStyle = st.COL_SHOLAT_N;
+        f.font = "bold 7px monospace";
+        f.textAlign = "right";
+        f.fillText(curSholat.name, 63, 7);
+        f.fillStyle = st.COL_SHOLAT_T;
+        f.fillText(curSholat.str, 63, 15);
+
+        f.fillStyle = st.COL_INFO;
+        f.font = "bold 9px sans-serif";
+        f.textAlign = "left";
+        f.fillText(runMsg, 64 - (ui.scrollX % (runMsg.length * 6 + 64)), 28);
+      } else if (w === 128 && st.JM_MODEL == 2) {
+        // 2 Panel Model 2 (Presisi 3 Baris Simetris)
+        f.fillStyle = st.COL_JAM;
+        f.font = "bold 13px monospace";
+        f.textAlign = "center";
+        f.fillText(hh + (blink ? ":" : " ") + mm + (blink ? ":" : " ") + ss, 64, 12);
+
+        f.font = "bold 7px monospace";
+        f.textAlign = "left";
+        f.fillStyle = st.COL_SHOLAT_N;
+        f.fillText(curSholat.name, 16, 21);
+        f.textAlign = "right";
+        f.fillStyle = st.COL_SHOLAT_T;
+        f.fillText(curSholat.str, 112, 21);
+
+        f.fillStyle = st.COL_INFO;
+        f.font = "bold 8px sans-serif";
+        f.textAlign = "left";
+        f.fillText(runMsg, 128 - (ui.scrollX % (runMsg.length * 6 + 128)), 30);
+      } else if (w === 128 && st.JM_MODEL == 3) {
+        // 2 Panel Model 3 (Dashboard Split + 2 Jadwal)
+        f.fillStyle = st.COL_JAM;
+        f.font = "bold 13px monospace";
+        f.textAlign = "left";
+        f.fillText(hh + (blink ? ":" : " ") + mm, 2, 12);
+        f.fillStyle = st.COL_SHOLAT_N;
+        f.font = "bold 7px monospace";
+        f.fillText(":" + ss, 2, 21);
+        f.fillStyle = "#facc15";
+        f.fillText(live.temp + "C", 30, 21);
+
+        f.fillStyle = "#0ea5e9";
+        f.fillRect(54, 1, 1, 22);
+
+        const nxtSholat = pTimes[(curSholat.idx + 1) % pTimes.length];
+        f.font = "bold 7px monospace";
+        f.fillStyle = st.COL_SHOLAT_N; f.fillText(curSholat.name, 57, 8);
+        f.fillStyle = st.COL_SHOLAT_T; f.fillText(curSholat.str, 98, 8);
+        f.fillStyle = st.COL_SHOLAT_N; f.fillText(nxtSholat.name, 57, 19);
+        f.fillStyle = st.COL_SHOLAT_T; f.fillText(nxtSholat.str, 98, 19);
+
+        f.fillStyle = st.COL_INFO;
+        f.font = "bold 8px sans-serif";
+        f.fillText(runMsg, 128 - (ui.scrollX % (runMsg.length * 6 + 128)), 30);
+      } else if (w === 128 && st.JM_MODEL == 4) {
+        // 2 Panel Model 4 (Running Text Raksasa)
+        f.fillStyle = st.COL_JAM;
+        f.font = "bold 11px monospace";
+        f.textAlign = "left";
+        f.fillText(hh + ":" + mm + ":" + ss, 2, 11);
+        f.fillStyle = "#0ea5e9";
+        f.fillRect(63, 1, 1, 14);
+        f.fillRect(0, 15, 128, 1);
+
+        f.font = "bold 7px monospace";
+        f.textAlign = "center";
+        f.fillStyle = st.COL_SHOLAT_N; f.fillText(curSholat.name, 96, 7);
+        f.fillStyle = st.COL_SHOLAT_T; f.fillText(curSholat.str, 96, 14);
+
+        f.fillStyle = st.COL_INFO;
+        f.font = "bold 12px monospace";
+        f.textAlign = "left";
+        f.fillText(runMsg, 128 - (ui.scrollX % (runMsg.length * 8 + 128)), 29);
+      } else {
+        // Generic / 1 / 2 Model 1 / 3 / 4 / 2x3
+        const midX = w / 2;
+        f.fillStyle = st.COL_JAM;
+        f.font = "bold " + (h >= 64 ? 18 : 11) + "px monospace";
+        f.textAlign = "center";
+        f.fillText(hh + (blink ? ":" : " ") + mm + (blink ? ":" : " ") + ss, midX, h >= 64 ? 22 : 12);
+
+        f.font = "bold " + (h >= 64 ? 10 : 7) + "px monospace";
+        f.fillStyle = st.COL_SHOLAT_N;
+        f.fillText(curSholat.name + "  ", midX - 18, h >= 64 ? 38 : 21);
+        f.fillStyle = st.COL_SHOLAT_T;
+        f.fillText("  " + curSholat.str, midX + 20, h >= 64 ? 38 : 21);
+
+        f.fillStyle = st.COL_INFO;
+        f.font = "bold " + (h >= 64 ? 13 : 8) + "px sans-serif";
+        f.textAlign = "left";
+        const minX = hasOrn ? 32 : 0;
+        const maxW = hasOrn ? w - 64 : w;
+        f.save();
+        f.beginPath();
+        f.rect(minX, h >= 64 ? 44 : 22, maxW, h >= 64 ? 20 : 10);
+        f.clip();
+        f.fillText(runMsg, minX + maxW - (ui.scrollX % (runMsg.length * 7 + maxW)), h >= 64 ? 59 : 30);
+        f.restore();
+      }
+    }
+
+    // Render crisp LED dots onto main canvas
+    ctx.fillStyle = "#040605";
+    ctx.fillRect(0, 0, cvs.width, cvs.height);
+    const imgData = f.getImageData(0, 0, w, h).data;
+    const rad = scale * 0.37;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
+        const cx = x * scale + scale * 0.5, cy = y * scale + scale * 0.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        if (r > 18 || g > 18 || b > 18) {
+          ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+        } else {
+          ctx.fillStyle = "#0e1512";
+        }
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawSimOrnament(ctx, x, y, sz, isAllah) {
+    ctx.strokeStyle = st.COL_KAL_FRM;
+    ctx.fillStyle = st.COL_KAL_TXT;
+    ctx.lineWidth = 1.5;
+    if (st.KAL_STYLE == 2) {
+      ctx.strokeRect(x + 1, y + 1, sz - 2, sz - 2);
+      ctx.strokeStyle = st.COL_KAL_ACC;
+      ctx.beginPath();
+      ctx.moveTo(x + sz / 2, y + 2); ctx.lineTo(x + sz - 2, y + sz / 2);
+      ctx.lineTo(x + sz / 2, y + sz - 2); ctx.lineTo(x + 2, y + sz / 2);
+      ctx.closePath(); ctx.stroke();
+    } else if (st.KAL_STYLE == 3 || st.KAL_STYLE == 4) {
+      ctx.strokeRect(x + 3, y + 3, sz - 6, sz - 6);
+      ctx.beginPath(); ctx.arc(x + sz / 2, y + sz / 2, sz * 0.36, 0, Math.PI * 2);
+      ctx.strokeStyle = st.KAL_STYLE == 3 ? st.COL_KAL_ACC : st.COL_KAL_FRM;
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(x + sz / 2, y + sz / 2, sz * 0.42, 0.4, Math.PI * 1.8);
+      ctx.strokeStyle = st.COL_KAL_TXT;
+      ctx.stroke();
+    }
+    ctx.font = "bold 9px serif";
+    ctx.textAlign = "center";
+    ctx.fillText(isAllah ? "الله" : "محمد", x + sz / 2, y + sz / 2 + 3);
+  }
+
+  // ===================== NAVIGATION & UI RENDERING =====================
+  window.switchTab = function(tab) {
+    if (ui.tab === tab) {
+      ui.sub[tab] = null; // Tap tab lagi -> kembali ke Grid Menu Ikon
+    } else {
+      ui.tab = tab;
+    }
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === ui.tab);
+    });
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.openSub = function(tab, subId) {
+    ui.tab = tab;
+    ui.sub[tab] = subId;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.backToGrid = function(tab) {
+    ui.sub[tab] = null;
+    render();
+  };
+
+  window.toggleSim = function() {
+    ui.showSim = !ui.showSim;
+    render();
+  };
+
+  function renderSimCard() {
+    return `
+      <div class="sim-card">
+        <div class="sim-head">
+          <div class="sim-title">📺 Live Preview LED (${escHtml(st.panelSize)} Panel)</div>
+          <div class="sim-actions">
+            <button class="btn-mini" onclick="toggleSim()">${ui.showSim ? "🔽 Sembunyikan" : "🔼 Tampilkan"}</button>
+          </div>
+        </div>
+        ${ui.showSim ? `
+          <div class="led-frame"><canvas id="ledCanvas"></canvas></div>
+          <div class="sim-meta">
+            <span>Model ${st.JM_MODEL} • Terang ${Math.round((st.BL / 255) * 100)}%</span>
+            <span>${live.online ? "🟢 RTC " + (live.rtc ? "Aktif" : "Simulasi") + " • " + live.temp + "°C" : "🟡 Mode Preview Offline"}</span>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function renderSubHeader(tab, items, activeId) {
+    const cur = items.find(x => x.id === activeId) || items[0];
+    return `
+      <div class="sub-header">
+        <button class="btn-back" onclick="backToGrid('${tab}')">← Kembali</button>
+        <div class="sub-title-wrap">
+          <h3>${cur.icon} ${cur.title}</h3>
+          <p>${cur.sub}</p>
+        </div>
+      </div>
+      <div class="quick-pills">
+        ${items.map(it => `
+          <button class="qpill ${it.id === activeId ? "active" : ""}" onclick="openSub('${tab}','${it.id}')">
+            <span>${it.icon}</span><span>${it.short}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function renderIconGrid(tab, heading, subtitle, items) {
+    return `
+      <div class="tab-intro">
+        <h2>${heading}</h2>
+        <span>${subtitle}</span>
+      </div>
+      <div class="icon-grid">
+        ${items.map(it => `
+          <button class="menu-tile" onclick="openSub('${tab}','${it.id}')">
+            <div class="tile-top">
+              <div class="tile-icon ${it.icClass}">${it.icon}</div>
+              <span class="tile-arrow">›</span>
+            </div>
+            <div>
+              <div class="tile-title">${it.title}</div>
+              <div class="tile-sub">${it.sub}</div>
+            </div>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function render() {
+    const root = document.getElementById("appRoot");
+    if (!root) return;
+    let html = "";
+
+    const nowD = new Date();
+    const pTimes = calcPrayerTimes(nowD);
+    const hijriStr = getHijriString(nowD);
+
+    if (ui.tab === "home") {
+      html += renderSimCard();
+      const curMin = nowD.getHours() + nowD.getMinutes() / 60;
+      const nextP = pTimes.find(p => p.val > curMin) || pTimes[0];
+      const homeItems = [
+        { id: "clock", short: "Jam", icon: "🕒", icClass: "ic-em", title: "Sinkron & Atur Jam", sub: (live.online ? live.time : pad2(nowD.getHours()) + ":" + pad2(nowD.getMinutes())) + " • Set Waktu" },
+        { id: "prayer", short: "Jadwal", icon: "🕌", icClass: "ic-gd", title: "Jadwal Sholat Hari Ini", sub: nextP.name + " " + nextP.str + " • " + live.temp + "°C" },
+        { id: "test", short: "Uji Coba", icon: "🎮", icClass: "ic-am", title: "Uji Coba & Simulasi", sub: live.df_playing ? "🎵 Sedang Memutar MP3" : "Adzan • Iqomah • Normal" },
+        { id: "status", short: "Status", icon: "📡", icClass: "ic-cy", title: "Status Alat & Muat Data", sub: live.online ? "WiFi Terhubung • " + (live.rtc ? "RTC OK" : "Sim") : "Offline • 192.168.4.1" }
+      ];
+
+      if (!ui.sub.home) {
+        html += renderIconGrid("home", "Menu Beranda & Jam", "Pilih bagian", homeItems);
+      } else {
+        html += `<div class="subview">` + renderSubHeader("home", homeItems, ui.sub.home);
+        if (ui.sub.home === "clock") {
+          const mDate = nowD.getFullYear() + "-" + pad2(nowD.getMonth() + 1) + "-" + pad2(nowD.getDate());
+          const mTime = pad2(nowD.getHours()) + ":" + pad2(nowD.getMinutes()) + ":" + pad2(nowD.getSeconds());
+          html += `
+            <div class="card">
+              <h4>🕒 Sinkronisasi Otomatis <span>${hijriStr}</span></h4>
+              <div style="text-align:center;padding:8px 0 12px">
+                <div style="font-size:30px;font-weight:900;color:var(--gold);letter-spacing:1px" id="hpLiveClock">${mTime}</div>
+                <div class="hint">${nowD.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
+              </div>
+              <button class="btn btn-em" onclick="syncPhoneTime()">⚡ SINKRONKAN JAM DARI HP SEKARANG</button>
+            </div>
+            <div class="card">
+              <h4>📅 Atur Jam &amp; Tanggal Manual</h4>
+              <div class="grid2">
+                <div><label class="lbl">Tanggal</label><input type="date" id="manDate" value="${mDate}" /></div>
+                <div><label class="lbl">Jam (HH:MM:SS)</label><input type="time" step="1" id="manTime" value="${mTime}" /></div>
+              </div>
+              <label class="lbl">Hari (Untuk Deteksi Jumat)</label>
+              <select id="manDow">
+                <option value="1" ${nowD.getDay()===0?"selected":""}>Minggu / Ahad</option>
+                <option value="2" ${nowD.getDay()===1?"selected":""}>Senin</option>
+                <option value="3" ${nowD.getDay()===2?"selected":""}>Selasa</option>
+                <option value="4" ${nowD.getDay()===3?"selected":""}>Rabu</option>
+                <option value="5" ${nowD.getDay()===4?"selected":""}>Kamis</option>
+                <option value="6" ${nowD.getDay()===5?"selected":""}>Jumat</option>
+                <option value="7" ${nowD.getDay()===6?"selected":""}>Sabtu</option>
+              </select>
+              <button class="btn btn-gd" style="margin-top:10px" onclick="sendManualTime()">💾 Simpan Jam &amp; Tanggal Manual</button>
+            </div>
+          `;
+        } else if (ui.sub.home === "prayer") {
+          html += `
+            <div class="card">
+              <h4>🕌 Jadwal Sholat Hari Ini <span>${hijriStr}</span></h4>
+              <div class="prayer-grid">
+                ${pTimes.map(p => `
+                  <div class="pbox ${p.idx === nextP.idx ? "next" : ""}">
+                    <div class="pn">${p.name}</div>
+                    <div class="pt">${p.str}</div>
+                  </div>
+                `).join("")}
+                <div class="pbox">
+                  <div class="pn">SUHU</div>
+                  <div class="pt" style="color:var(--gold)">${live.temp}°C</div>
+                </div>
+              </div>
+              <div class="hint">Dihitung otomatis sesuai koordinat (LA: ${st.LA}, LO: ${st.LO}) + koreksi waktu sholat Anda.</div>
+            </div>
+          `;
+        } else if (ui.sub.home === "test") {
+          html += `
+            <div class="card">
+              <h4>🎮 Tombol Uji Coba &amp; Simulasi Langsung</h4>
+              <div class="grid2">
+                <button class="btn btn-am" onclick="sendTestAct('adzan')">🔊 Tes Adzan (${pad2(st.DF_ADZ_TRK)})</button>
+                <button class="btn btn-bl" onclick="sendTestAct('dfsubuh')">🕌 Tes Subuh (${pad2(st.DF_SUBUH_TRK)})</button>
+                <button class="btn btn-am" onclick="sendTestAct('dfpre')">📿 Tes Tarhim (${pad2(st.DF_PRE_TRK)})</button>
+                <button class="btn btn-bl" onclick="sendTestAct('iqomah')">⏱️ Tes Iqomah</button>
+                <button class="btn btn-em" onclick="sendTestAct('normal')">🔄 Mode Normal</button>
+                <button class="btn btn-rd" onclick="sendTestAct('dfstop')">⏹️ Stop MP3</button>
+              </div>
+              <button class="btn btn-ghost" style="margin-top:8px" onclick="sendTestAct('wake')">☀️ Bangunkan Layar (Matikan Timer Tidur)</button>
+              <div class="hint">Catatan: Saat mode Adzan MP3 aktif, layar akan otomatis masuk hitung mundur <b>IQOMAH</b> tepat setelah suara Adzan MP3 selesai.</div>
+            </div>
+          `;
+        } else if (ui.sub.home === "status") {
+          html += `
+            <div class="card">
+              <h4>📡 Status Perangkat JWS ESP32</h4>
+              <div class="switch-row"><span>Koneksi WiFi JWS</span><strong style="color:${live.online ? "#34d399" : "#fbbf24"}">${live.online ? "TERHUBUNG" : "OFFLINE"}</strong></div>
+              <div class="switch-row"><span>Status RTC DS3231</span><strong>${live.online ? (live.rtc ? "✅ Terhubung" : "⚠️ Mode Simulasi") : "-"}</strong></div>
+              <div class="switch-row"><span>Jam di Alat JWS</span><strong>${live.time}</strong></div>
+              <div class="switch-row"><span>Status Audio MP3</span><strong>${live.df_playing ? "🎵 Memutar Track " + live.df_cur_trk : "Standby"}</strong></div>
+              <div class="grid2" style="margin-top:10px">
+                <button class="btn btn-em" onclick="checkJwsStatus(true)">📶 Cek Status</button>
+                <button class="btn btn-bl" onclick="loadAllFromJwsHtml()">🔄 Muat Data Alat</button>
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+    }
+
+    else if (ui.tab === "panel") {
+      html += renderSimCard();
+      const kalNames = ["Nonaktif", "Bulan Sabit", "Ketupat", "Medali Segi-8", "Kufi Segi-8", "Klasik 2x3"];
+      const jamFNames = ["", "Klasik Bold", "7-Segmen", "Modern Kotak", "Ramping"];
+      const panelItems = [
+        { id: "model", short: "Model", icon: "🖥️", icClass: "ic-em", title: "Panel, Model & Layar", sub: st.panelSize + " Panel • Model " + st.JM_MODEL + " • " + Math.round((st.BL / 255) * 100) + "%" },
+        { id: "audio", short: "Adzan MP3", icon: "🔊", icClass: "ic-gd", title: "Adzan MP3 & MicroSD", sub: live.df_playing ? "🎵 Sedang Memutar" : (st.DF_EN ? "Aktif • Vol " + st.DF_VOL + " • Tarhim " + st.DF_PRE_MIN + "m" : "Dinonaktifkan") },
+        { id: "kal", short: "Kaligrafi", icon: "🕌", icClass: "ic-cy", title: "Ornamen & Kaligrafi", sub: kalNames[st.KAL_STYLE] || "Bulan Sabit" },
+        { id: "warna", short: "Warna", icon: "🎨", icClass: "ic-pk", title: "Warna Jam & Teks", sub: `<span class="color-dots"><i class="cdot" style="background:${st.COL_JAM}"></i><i class="cdot" style="background:${st.COL_SHOLAT_N}"></i><i class="cdot" style="background:${st.COL_SHOLAT_T}"></i><i class="cdot" style="background:${st.COL_INFO}"></i></span> Warna Aktif` },
+        { id: "font", short: "Font", icon: "🔤", icClass: "ic-bl", title: "Gaya Font Tampilan", sub: (jamFNames[st.FONT_JAM] || "Klasik") + " • Sholat " + st.FONT_SHOLAT },
+        { id: "timer", short: "Timer", icon: "⏰", icClass: "ic-or", title: "Timer Layar Otomatis", sub: st.PWR_EN ? "Mati " + st.OFF_TIME + " • Hidup " + st.ON_TIME : "Menyala 24 Jam" }
+      ];
+
+      if (!ui.sub.panel) {
+        html += renderIconGrid("panel", "Pengaturan Panel & Tampilan", "Ketuk ikon bagian", panelItems);
+      } else {
+        html += `<div class="subview">` + renderSubHeader("panel", panelItems, ui.sub.panel);
+        if (ui.sub.panel === "model") {
+          html += `
+            <div class="card">
+              <h4>🖥️ Ukuran Panel &amp; Model Jam</h4>
+              <label class="lbl">Ukuran Layar LED P5 RGB</label>
+              <select onchange="upd('panelSize', this.value)">
+                <option value="1" ${st.panelSize==="1"?"selected":""}>1 Panel (64x32)</option>
+                <option value="2" ${st.panelSize==="2"?"selected":""}>2 Panel (128x32)</option>
+                <option value="3" ${st.panelSize==="3"?"selected":""}>3 Panel (192x32)</option>
+                <option value="4" ${st.panelSize==="4"?"selected":""}>4 Panel (256x32)</option>
+                <option value="2x3" ${st.panelSize==="2x3"?"selected":""}>2x3 Panel (192x64)</option>
+              </select>
+              ${st.panelSize === "2x3" ? `
+                <label class="lbl">Urutan Sambungan Kabel 2x3 (CHAIN_MODE)</label>
+                <select onchange="updNum('CHAIN_MODE', this.value)">
+                  ${[1,2,3,4,5,6].map(m => `<option value="${m}" ${st.CHAIN_MODE==m?"selected":""}>Pola ${m}</option>`).join("")}
+                </select>
+              ` : ""}
+              <label class="lbl">Model Tampilan Jam &amp; Kaligrafi (JM_MODEL)</label>
+              <div class="grid2">
+                ${[
+                  [1, "Model 1", "Kaligrafi + Jam + Sholat"],
+                  [2, "Model 2", st.panelSize==="2" ? "3 Baris Simetris 128px" : "Layar Penuh + Jumbo"],
+                  [3, "Model 3", st.panelSize==="2" ? "Dashboard Split 2 Jadwal" : "Jam Kiri + Kaligrafi"],
+                  [4, "Model 4", st.panelSize==="2" ? "Running Text Raksasa" : "Jam Lengkap HH:MM:SS"]
+                ].map(([m, t, d]) => `
+                  <div class="option-card ${st.JM_MODEL==m?"active":""}" onclick="updNum('JM_MODEL', ${m})">
+                    <div style="font-size:13px;font-weight:800;color:var(--gold)">${t}</div>
+                    <div style="font-size:10px;color:#a7f3d0;margin-top:2px">${d}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div class="card">
+              <h4>💡 Kecerahan, Buzzer &amp; Jadwal Tambahan</h4>
+              <label class="lbl">Kecerahan Layar LED: <strong id="blVal">${st.BL} (${Math.round((st.BL/255)*100)}%)</strong></label>
+              <input type="range" min="20" max="255" value="${st.BL}" oninput="updRangeLive('BL', this.value, 'blVal', true)" onchange="render()" style="width:100%" />
+              <div style="margin-top:10px">
+                ${renderToggle("Suara Buzzer (BZ)", "Bunyi bip tombol & awal adzan", st.BZ, "updNum('BZ', " + (st.BZ?0:1) + ")")}
+                ${renderToggle("Tampilkan Imsak (SI)", "Jadwal Imsak di rotasi sholat", st.SI, "updNum('SI', " + (st.SI?0:1) + ")")}
+                ${renderToggle("Tampilkan Terbit (ST)", "Jadwal Terbit matahari", st.ST, "updNum('ST', " + (st.ST?0:1) + ")")}
+                ${renderToggle("Tampilkan Dhuha (SU)", "Jadwal Sholat Dhuha", st.SU, "updNum('SU', " + (st.SU?0:1) + ")")}
+              </div>
+            </div>
+          `;
+        } else if (ui.sub.panel === "audio") {
+          const sholatBits = [[1,"Subuh",0],[4,"Dzuhur",1],[5,"Ashar",2],[6,"Maghrib",3],[7,"Isya",4]];
+          html += `
+            <div class="card">
+              <h4>🔊 Kontrol Suara Adzan MP3 <span>${live.df_playing ? "🎵 Sedang Memutar (" + String(live.df_cur_trk).padStart(4,"0") + ".mp3)" : "Standby"}</span></h4>
+              ${renderToggle("Aktifkan Suara Adzan DFPlayer (DF_EN)", "Otomatis memutar suara adzan saat waktu tiba", st.DF_EN, "updNum('DF_EN', " + (st.DF_EN?0:1) + ")")}
+              <label class="lbl">Volume Speaker DFPlayer: <strong id="volVal">${st.DF_VOL} / 30 (${Math.round((st.DF_VOL/30)*100)}%)</strong></label>
+              <input type="range" min="0" max="30" value="${st.DF_VOL}" oninput="updRangeLive('DF_VOL', this.value, 'volVal', false)" onchange="render()" style="width:100%" />
+              <div class="chip-wrap">
+                ${[[10,"Pelan (10)"],[18,"Sedang (18)"],[24,"Lantang (24)"],[30,"Maks (30)"]].map(([v,lbl]) => `
+                  <button class="chip ${st.DF_VOL==v?"active":""}" onclick="updNum('DF_VOL', ${v})">${lbl}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>📿 Bacaan Sebelum Adzan / Tarhim</h4>
+              ${renderToggle("Putar Bacaan Sebelum Adzan (DF_PRE_EN)", "Otomatis memutar Tarhim / Murottal sebelum adzan", st.DF_PRE_EN, "updNum('DF_PRE_EN', " + (st.DF_PRE_EN?0:1) + ")")}
+              <label class="lbl">Waktu Mulai Sebelum Adzan (Menit)</label>
+              <div class="chip-wrap">
+                ${[20, 15, 10, 5].map(m => `<button class="chip ${st.DF_PRE_MIN==m?"active":""}" onclick="updNum('DF_PRE_MIN', ${m})">${m} Menit</button>`).join("")}
+              </div>
+              <div style="margin-top:8px">${renderStepper("Atur Menit Bebas (1-30)", st.DF_PRE_MIN, 1, 30, "DF_PRE_MIN")}</div>
+
+              <label class="lbl" style="margin-top:10px">Pilih Sholat Wajib yang Memutar Tarhim:</label>
+              <div class="chip-wrap">
+                ${sholatBits.map(([id, nm, bit]) => {
+                  const on = (st.DF_PRE_MASK & (1 << bit)) !== 0;
+                  return `<button class="chip ${on ? "on-em" : ""}" onclick="togglePreBit(${bit})">${on ? "✅ " : "⬜ "}${nm}</button>`;
+                }).join("")}
+              </div>
+              <div class="chip-wrap">
+                <button class="chip" onclick="updNum('DF_PRE_MASK', 31)">Semua 5 Waktu</button>
+                <button class="chip" onclick="updNum('DF_PRE_MASK', 25)">Subuh, Maghrib &amp; Isya</button>
+              </div>
+
+              <label class="lbl">File Tarhim / Bacaan Sebelum Adzan</label>
+              <div class="row-between">
+                <select onchange="updNum('DF_PRE_TRK', this.value)">${renderTrackOptions(st.DF_PRE_TRK)}</select>
+                <button class="btn-mini" style="padding:10px 12px" onclick="sendTestAct('dfpre')">▶️ Tes</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>🕌 Pilihan File Suara Adzan</h4>
+              <label class="lbl">Suara Adzan Umum (Dzuhur, Ashar, Maghrib, Isya)</label>
+              <div class="row-between">
+                <select onchange="updNum('DF_ADZ_TRK', this.value)">${renderTrackOptions(st.DF_ADZ_TRK)}</select>
+                <button class="btn-mini" style="padding:10px 12px" onclick="sendTestAct('adzan')">▶️ Tes</button>
+              </div>
+              <label class="lbl">Suara Adzan Subuh</label>
+              <div class="row-between">
+                <select onchange="updNum('DF_SUBUH_TRK', this.value)">${renderTrackOptions(st.DF_SUBUH_TRK)}</select>
+                <button class="btn-mini" style="padding:10px 12px" onclick="sendTestAct('dfsubuh')">▶️ Tes</button>
+              </div>
+              <div class="grid2" style="margin-top:10px">
+                <button class="btn btn-rd" onclick="sendTestAct('dfstop')">⏹️ Stop Audio MP3</button>
+                <button class="btn btn-gd" onclick="saveAudioQuick()">💾 Terapkan Audio</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>💾 Daftar File MicroSD <span><button class="btn-mini" onclick="scanSdList(true)">🔍 Scan SD</button></span></h4>
+              ${renderStepper("Jumlah File di MicroSD", st.DF_TOTAL, 1, 100, "DF_TOTAL", true)}
+              <div style="margin-top:10px">
+                ${ui.sdFiles.map(f => {
+                  const isPre = st.DF_PRE_TRK == f.trk;
+                  const isAdz = st.DF_ADZ_TRK == f.trk;
+                  const isSub = st.DF_SUBUH_TRK == f.trk;
+                  const isPlay = live.df_playing && live.df_cur_trk == f.trk;
+                  const lbl = trackLabels[f.trk] || "Audio Track " + f.trk;
+                  return `
+                    <div class="trk-row ${isPlay ? "playing" : ""}">
+                      <div class="trk-top">
+                        <div>
+                          <strong style="font-size:13px;color:#fff">${f.code}</strong>
+                          <span style="font-size:11px;color:#a7f3d0;margin-left:6px">${escHtml(lbl)}</span>
+                        </div>
+                        <div style="display:flex;gap:5px">
+                          <button class="btn-mini" onclick="editTrackLabel(${f.trk})">✏️</button>
+                          <button class="btn-mini" style="background:${isPlay?"#dc2626":"#059669"};color:#fff" onclick="${isPlay?"sendTestAct('dfstop')":"sendTestAct('playtrk','trk="+f.trk+"')"}">${isPlay?"⏹️ Stop":"▶️ Play"}</button>
+                        </div>
+                      </div>
+                      <div class="trk-badges">
+                        ${isPre ? `<span class="tbadge tb-pre">📿 Sebelum Adzan</span>` : ""}
+                        ${isAdz ? `<span class="tbadge tb-adz">🔊 Adzan Umum</span>` : ""}
+                        ${isSub ? `<span class="tbadge tb-sub">🕌 Adzan Subuh</span>` : ""}
+                      </div>
+                      <div class="chip-wrap">
+                        <button class="chip ${isPre?"active":""}" onclick="updNum('DF_PRE_TRK', ${f.trk})">Jadikan Tarhim</button>
+                        <button class="chip ${isAdz?"active":""}" onclick="updNum('DF_ADZ_TRK', ${f.trk})">Jadikan Adzan</button>
+                        <button class="chip ${isSub?"active":""}" onclick="updNum('DF_SUBUH_TRK', ${f.trk})">Jadikan Subuh</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        } else if (ui.sub.panel === "kal") {
+          html += `
+            <div class="card">
+              <h4>🕌 Pilih Gambar Kaligrafi Samping</h4>
+              <div class="grid3">
+                ${[
+                  [1,"Bulan Sabit","🌙"],[2,"Ketupat","💠"],[3,"Medali","🏅"],
+                  [4,"Kufi","✳️"],[5,"Klasik 2x3","🕌"],[0,"Nonaktif","🚫"]
+                ].map(([id, nm, ic]) => `
+                  <div class="option-card ${st.KAL_STYLE==id?"active":""}" onclick="updNum('KAL_STYLE', ${id})">
+                    <div style="font-size:22px">${ic}</div>
+                    <div style="font-size:11px;font-weight:700;margin-top:4px">${nm}</div>
+                  </div>
+                `).join("")}
+              </div>
+              <label class="lbl" style="margin-top:12px">🎨 Preset Tema Warna Kaligrafi</label>
+              <div class="chip-wrap">
+                ${KAL_THEMES.map((k, idx) => `<button class="chip" onclick="applyKalTheme(${idx})">${k.name}</button>`).join("")}
+              </div>
+              <div style="margin-top:10px">
+                ${renderColorPicker("✍️ Warna Teks Kaligrafi", "COL_KAL_TXT")}
+                ${renderColorPicker("🖼️ Warna Bingkai Luar", "COL_KAL_FRM")}
+                ${renderColorPicker("💎 Warna Aksen Tengah", "COL_KAL_ACC")}
+                ${renderColorPicker("🔷 Warna Sudut Dalam", "COL_KAL_SUB")}
+              </div>
+              <button class="btn btn-gd" onclick="saveKalQuick()">🕌 Terapkan Kaligrafi &amp; Tema</button>
+            </div>
+          `;
+        } else if (ui.sub.panel === "warna") {
+          html += `
+            <div class="card">
+              <h4>🎨 Preset Tema Warna JWS</h4>
+              <div class="chip-wrap" style="margin-bottom:10px">
+                ${COLOR_THEMES.map((t, i) => `
+                  <button class="chip" onclick="applyColorTheme(${i})">
+                    <span class="color-dots"><i class="cdot" style="background:${t.j}"></i><i class="cdot" style="background:${t.sn}"></i><i class="cdot" style="background:${t.st}"></i><i class="cdot" style="background:${t.i}"></i></span> ${t.name}
+                  </button>
+                `).join("")}
+              </div>
+              ${renderColorPicker("🕒 Warna Jam Digital Utama", "COL_JAM")}
+              ${renderColorPicker("🕌 Warna Nama Jadwal Sholat", "COL_SHOLAT_N")}
+              ${renderColorPicker("⏰ Warna Jam Jadwal Sholat", "COL_SHOLAT_T")}
+              ${renderColorPicker("📢 Warna Info / Running Text", "COL_INFO")}
+              <button class="btn btn-em" onclick="saveColorQuick()">🎨 Terapkan Warna ke JWS</button>
+            </div>
+          `;
+        } else if (ui.sub.panel === "font") {
+          html += `
+            <div class="card">
+              <h4>🔤 Gaya Font Jam Besar (FONT_JAM)</h4>
+              <div class="grid2">
+                ${[[1,"1. Klasik Bold","BigNumber.h"],[2,"2. Digital 7-Segmen","JamDigital7Segmen.h"],[3,"3. Modern Kotak","JamModernKotak.h"],[4,"4. Ramping Elegan","JamRampingElegan.h"]].map(([id, n, d]) => `
+                  <div class="option-card ${st.FONT_JAM==id?"active":""}" onclick="updNum('FONT_JAM', ${id})">
+                    <div style="font-size:18px;font-weight:900;color:var(--gold);font-family:monospace">12:34</div>
+                    <div style="font-size:11px;font-weight:700">${n}</div>
+                    <div style="font-size:9px;color:#6ee7b7">${d}</div>
+                  </div>
+                `).join("")}
+              </div>
+              <h4 style="margin-top:14px">🕌 Gaya Font Jadwal Sholat</h4>
+              <div class="grid3">
+                ${[[1,"Standar 5x7"],[2,"Tebal Bold"],[3,"Digital Kotak"]].map(([id, n]) => `
+                  <div class="option-card ${st.FONT_SHOLAT==id?"active":""}" onclick="updNum('FONT_SHOLAT', ${id})">
+                    <div style="font-size:12px;font-weight:800;color:#60a5fa;font-family:monospace">SUBUH</div>
+                    <div style="font-size:10px;margin-top:3px">${n}</div>
+                  </div>
+                `).join("")}
+              </div>
+              <h4 style="margin-top:14px">📢 Gaya Font Running Text</h4>
+              <div class="grid2">
+                ${[[1,"Digital4x7 Custom"],[2,"Sans-Serif Bold"],[3,"Standar Rapi 5x7"],[4,"Besar Ekstra / Jumbo"],[5,"Times New Roman Bold"]].map(([id, n]) => `
+                  <div class="option-card ${st.FONT_INFO==id?"active":""}" onclick="updNum('FONT_INFO', ${id})">
+                    <div style="font-size:11px;font-weight:700">${id}. ${n}</div>
+                  </div>
+                `).join("")}
+              </div>
+              <button class="btn btn-em" style="margin-top:12px" onclick="saveFontQuick()">🔤 Terapkan Gaya Font</button>
+            </div>
+          `;
+        } else if (ui.sub.panel === "timer") {
+          html += `
+            <div class="card">
+              <h4>⏰ Timer Mati &amp; Hidup Otomatis Layar</h4>
+              ${renderToggle("Aktifkan Timer Layar Otomatis (PWR_EN)", "Layar padam malam hari, WiFi & RTC tetap aktif", st.PWR_EN, "updNum('PWR_EN', " + (st.PWR_EN?0:1) + ")")}
+              <div class="grid2">
+                <div><label class="lbl">🌙 Jam Layar Mati (OFF)</label><input type="time" value="${st.OFF_TIME}" onchange="upd('OFF_TIME', this.value)" /></div>
+                <div><label class="lbl">☀️ Jam Layar Hidup (ON)</label><input type="time" value="${st.ON_TIME}" onchange="upd('ON_TIME', this.value)" /></div>
+              </div>
+              <label class="lbl">Preset Jadwal Cepat</label>
+              <div class="chip-wrap">
+                ${[["21:00","03:30","21:00 – 03:30"],["22:00","03:30","22:00 – 03:30"],["23:00","04:00","23:00 – 04:00"]].map(([off, on, l]) => `
+                  <button class="chip" onclick="setTimerPreset('${off}','${on}')">${l}</button>
+                `).join("")}
+              </div>
+              <div class="grid2" style="margin-top:12px">
+                <button class="btn btn-gd" onclick="saveTimerQuick()">💾 Simpan Timer</button>
+                <button class="btn btn-rd" onclick="sendTestAct('wake')">☀️ Bangunkan Layar</button>
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+    }
+
+    else if (ui.tab === "masjid") {
+      const mTypes = ["", "MASJID", "MUSHOLLA", "SURAU", "LANGGAR"];
+      const masjidItems = [
+        { id: "ident", short: "Identitas", icon: "🕌", icClass: "ic-em", title: "Identitas & Nama Masjid", sub: (mTypes[st.MT] || "MASJID") + " " + st.CMN },
+        { id: "info", short: "Info 1-3", icon: "📢", icClass: "ic-gd", title: "Running Text Info 1–3", sub: st.CN1.slice(0, 26) + "..." },
+        { id: "pesan", short: "Pesan", icon: "🤲", icClass: "ic-bl", title: "Pesan Sholat & Jumat", sub: st.CSM.slice(0, 26) },
+        { id: "tpl", short: "Template", icon: "📜", icClass: "ic-cy", title: "Template Teks Islami", sub: ISLAMIC_TEMPLATES.length + " Kalimat Siap Pakai" }
+      ];
+      if (!ui.sub.masjid) {
+        html += renderIconGrid("masjid", "Masjid & Running Text", "Pilih bagian", masjidItems);
+      } else {
+        html += `<div class="subview">` + renderSubHeader("masjid", masjidItems, ui.sub.masjid);
+        if (ui.sub.masjid === "ident") {
+          html += `
+            <div class="card">
+              <h4>🕌 Identitas Tempat Ibadah</h4>
+              <label class="lbl">Tipe Tempat Ibadah</label>
+              <select onchange="updNum('MT', this.value)">
+                <option value="1" ${st.MT==1?"selected":""}>MASJID</option>
+                <option value="2" ${st.MT==2?"selected":""}>MUSHOLLA</option>
+                <option value="3" ${st.MT==3?"selected":""}>SURAU</option>
+                <option value="4" ${st.MT==4?"selected":""}>LANGGAR</option>
+              </select>
+              <label class="lbl">Nama Masjid / Musholla <span class="counter">${st.CMN.length}/70</span></label>
+              <input type="text" maxlength="70" value="${escHtml(st.CMN)}" oninput="upd('CMN', this.value, true)" />
+            </div>
+          `;
+        } else if (ui.sub.masjid === "info") {
+          html += `
+            <div class="card">
+              <h4>📢 Teks Informasi Berjalan</h4>
+              <label class="lbl">Running Text Info 1 <span class="counter">${st.CN1.length}/145</span></label>
+              <textarea maxlength="145" oninput="upd('CN1', this.value, true)">${escHtml(st.CN1)}</textarea>
+              <label class="lbl">Running Text Info 2 <span class="counter">${st.CN2.length}/145</span></label>
+              <textarea maxlength="145" oninput="upd('CN2', this.value, true)">${escHtml(st.CN2)}</textarea>
+              <label class="lbl">Running Text Info 3 <span class="counter">${st.CN3.length}/145</span></label>
+              <textarea maxlength="145" oninput="upd('CN3', this.value, true)">${escHtml(st.CN3)}</textarea>
+            </div>
+          `;
+        } else if (ui.sub.masjid === "pesan") {
+          html += `
+            <div class="card">
+              <h4>🤲 Pesan Menjelang Sholat &amp; Khutbah Jumat</h4>
+              <label class="lbl">Pesan Luruskan Shaf / Menjelang Sholat <span class="counter">${st.CSM.length}/145</span></label>
+              <textarea maxlength="145" oninput="upd('CSM', this.value, true)">${escHtml(st.CSM)}</textarea>
+              <label class="lbl">Pesan Saat Sholat / Khutbah Jumat <span class="counter">${st.CJM.length}/145</span></label>
+              <textarea maxlength="145" oninput="upd('CJM', this.value, true)">${escHtml(st.CJM)}</textarea>
+            </div>
+          `;
+        } else if (ui.sub.masjid === "tpl") {
+          html += `
+            <div class="card">
+              <h4>📜 Pilih Template Teks Islami</h4>
+              <label class="lbl">Masukkan ke Slot Target:</label>
+              <select id="tplTarget">
+                <option value="CN1">Running Text Info 1</option>
+                <option value="CN2">Running Text Info 2</option>
+                <option value="CN3">Running Text Info 3</option>
+                <option value="CSM">Pesan Luruskan Shaf</option>
+                <option value="CJM">Pesan Khutbah Jumat</option>
+              </select>
+              <div style="margin-top:10px">
+                ${ISLAMIC_TEMPLATES.map((txt, i) => `
+                  <div class="trk-row" style="cursor:pointer" onclick="applyTemplate(${i})">
+                    <div style="font-size:12px;line-height:1.4;color:#ecfdf5">${escHtml(txt)}</div>
+                    <div style="font-size:10px;color:var(--gold);margin-top:4px;font-weight:700">+ Ketuk untuk masukkan ke slot pilihan</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+    }
+
+    else if (ui.tab === "iqomah") {
+      const iqItems = [
+        { id: "jeda", short: "Iqomah", icon: "⏱️", icClass: "ic-em", title: "Timer Jeda Iqomah", sub: `Subuh ${st.I1}m • Dzuhur ${st.I4}m • Magrib ${st.I6}m` },
+        { id: "dur", short: "Durasi", icon: "🕌", icClass: "ic-gd", title: "Durasi Sholat & Jumat", sub: `Sholat ${st.SO}m • Jumat ${st.JM}m • Iht ${st.IH}m` },
+        { id: "kor", short: "Koreksi", icon: "⚖️", icClass: "ic-bl", title: "Koreksi Jadwal Sholat", sub: `K1:${st.K1} K4:${st.K4} K5:${st.K5} K6:${st.K6} K7:${st.K7}` },
+        { id: "hijri", short: "Hijriah", icon: "📅", icClass: "ic-or", title: "Koreksi Tanggal Hijriah", sub: `Offset: ${st.CH >= 0 ? "+" : ""}${st.CH} Hari` }
+      ];
+      if (!ui.sub.iqomah) {
+        html += renderIconGrid("iqomah", "Iqomah & Koreksi Waktu", "Pilih bagian", iqItems);
+      } else {
+        html += `<div class="subview">` + renderSubHeader("iqomah", iqItems, ui.sub.iqomah);
+        if (ui.sub.iqomah === "jeda") {
+          html += `
+            <div class="card">
+              <h4>⏱️ Jeda Tunggu Iqomah (Menit)</h4>
+              ${renderStepper("Iqomah Subuh (Menit)", st.I1, 1, 60, "I1")}
+              ${renderStepper("Iqomah Dzuhur (Menit)", st.I4, 1, 60, "I4")}
+              ${renderStepper("Iqomah Ashar (Menit)", st.I5, 1, 60, "I5")}
+              ${renderStepper("Iqomah Maghrib (Menit)", st.I6, 1, 60, "I6")}
+              ${renderStepper("Iqomah Isya (Menit)", st.I7, 1, 60, "I7")}
+            </div>
+          `;
+        } else if (ui.sub.iqomah === "dur") {
+          html += `
+            <div class="card">
+              <h4>🕌 Durasi Pelaksanaan Sholat &amp; Pengaman</h4>
+              ${renderStepper("Waktu Ihtiyati / Pengaman (Menit)", st.IH, 0, 15, "IH")}
+              ${renderStepper("Durasi Sholat Wajib / Padam (Menit)", st.SO, 1, 60, "SO")}
+              ${renderStepper("Durasi Khutbah & Sholat Jumat (Menit)", st.JM, 1, 120, "JM")}
+            </div>
+          `;
+        } else if (ui.sub.iqomah === "kor") {
+          html += `
+            <div class="card">
+              <h4>⚖️ Koreksi Jadwal Sholat (+/- Menit)</h4>
+              ${renderStepper("Koreksi Subuh (Menit)", st.K1, -30, 30, "K1")}
+              ${renderStepper("Koreksi Dzuhur (Menit)", st.K4, -30, 30, "K4")}
+              ${renderStepper("Koreksi Ashar (Menit)", st.K5, -30, 30, "K5")}
+              ${renderStepper("Koreksi Maghrib (Menit)", st.K6, -30, 30, "K6")}
+              ${renderStepper("Koreksi Isya (Menit)", st.K7, -30, 30, "K7")}
+            </div>
+          `;
+        } else if (ui.sub.iqomah === "hijri") {
+          html += `
+            <div class="card">
+              <h4>📅 Koreksi Tanggal Hijriah (+/- Hari)</h4>
+              ${renderStepper("Koreksi Tanggal Hijriah (Hari)", st.CH, -5, 5, "CH")}
+              <div class="trk-row" style="margin-top:10px;text-align:center">
+                <div style="font-size:11px;color:#a7f3d0">Perkiraan Tanggal Hijriah Hari Ini:</div>
+                <div style="font-size:16px;font-weight:800;color:var(--gold);margin-top:4px">${hijriStr}</div>
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+    }
+
+    else if (ui.tab === "lokasi") {
+      const tzLbl = st.TZ == 7 ? "WIB" : st.TZ == 8 ? "WITA" : "WIT";
+      const lokItems = [
+        { id: "gps", short: "GPS & Kota", icon: "🛰️", icClass: "ic-em", title: "GPS HP & Pilih Kota", sub: `${Number(st.LA).toFixed(4)}, ${Number(st.LO).toFixed(4)} • ${tzLbl}` },
+        { id: "manual", short: "Manual", icon: "🧭", icClass: "ic-gd", title: "Edit Koordinat Manual", sub: `MDPL ${st.AL} • Zona ${tzLbl}` },
+        { id: "backup", short: "Cadangan", icon: "💾", icClass: "ic-bl", title: "Cadangan & Sinkron Data", sub: "Muat Ulang / Reset Default" },
+        { id: "info", short: "Panduan", icon: "📱", icClass: "ic-cy", title: "Info WiFi & Panduan", sub: "iPhone / Android • 192.168.4.1" }
+      ];
+      if (!ui.sub.lokasi) {
+        html += renderIconGrid("lokasi", "Lokasi & Pengaturan Aplikasi", "Pilih bagian", lokItems);
+      } else {
+        html += `<div class="subview">` + renderSubHeader("lokasi", lokItems, ui.sub.lokasi);
+        if (ui.sub.lokasi === "gps") {
+          html += `
+            <div class="card">
+              <h4>🛰️ GPS Otomatis &amp; Kota Indonesia</h4>
+              <button class="btn btn-em" onclick="getPhoneGPS()">📍 Ambil Koordinat Otomatis dari GPS HP</button>
+              <label class="lbl" style="margin-top:12px">Pilih Cepat Kota / Kabupaten Indonesia</label>
+              <select onchange="applyCity(this.value)">
+                <option value="">-- Pilih Kota / Kabupaten --</option>
+                ${CITIES.map((c, idx) => `<option value="${idx}">${c[0]}</option>`).join("")}
+              </select>
+              <div class="hint">Koordinat saat ini: <b>${st.LA}, ${st.LO}</b> (${tzLbl}, ${st.AL} MDPL)</div>
+            </div>
+          `;
+        } else if (ui.sub.lokasi === "manual") {
+          html += `
+            <div class="card">
+              <h4>🧭 Koordinat &amp; Zona Waktu Manual</h4>
+              <div class="grid2">
+                <div><label class="lbl">Latitude (Lintang)</label><input type="number" step="0.0001" value="${st.LA}" onchange="updFloat('LA', this.value)" /></div>
+                <div><label class="lbl">Longitude (Bujur)</label><input type="number" step="0.0001" value="${st.LO}" onchange="updFloat('LO', this.value)" /></div>
+                <div><label class="lbl">Altitude (MDPL)</label><input type="number" step="1" value="${st.AL}" onchange="updFloat('AL', this.value)" /></div>
+                <div><label class="lbl">Zona Waktu</label>
+                  <select onchange="updFloat('TZ', this.value)">
+                    <option value="7" ${st.TZ==7?"selected":""}>7 - WIB</option>
+                    <option value="8" ${st.TZ==8?"selected":""}>8 - WITA</option>
+                    <option value="9" ${st.TZ==9?"selected":""}>9 - WIT</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (ui.sub.lokasi === "backup") {
+          html += `
+            <div class="card">
+              <h4>💾 Cadangan &amp; Sinkron Data</h4>
+              <label class="lbl">Alamat Server JWS ESP32</label>
+              <input type="text" value="${escHtml(st.jwsIp)}" onchange="upd('jwsIp', this.value)" />
+              <div class="grid2" style="margin-top:10px">
+                <button class="btn btn-bl" onclick="loadAllFromJwsHtml()">🔄 Muat dari JWS</button>
+                <button class="btn btn-rd" onclick="resetDefaults()">♻️ Reset Default</button>
+              </div>
+              <div class="hint">Semua pengaturan otomatis disimpan secara lokal di memori browser HP agar tetap aman walau offline.</div>
+            </div>
+          `;
+        } else if (ui.sub.lokasi === "info") {
+          html += `
+            <div class="card">
+              <h4>📱 Info Koneksi &amp; Panduan iPhone / Android</h4>
+              <div class="switch-row"><span>SSID WiFi JWS</span><strong>JWS_MASJID_WIFI</strong></div>
+              <div class="switch-row"><span>Password WiFi</span><strong>12345678</strong></div>
+              <div class="switch-row"><span>Alamat Web JWS</span><strong>192.168.4.1</strong></div>
+              <div class="hint">
+                <b>Cara Buka di iPhone (iOS):</b><br/>
+                1. Sambungkan WiFi iPhone ke <b>JWS_MASJID_WIFI</b>.<br/>
+                2. Jika membuka file <b>index.html</b> lewat aplikasi <i>Files</i> membatasi JavaScript (Quick Look Apple), buka lewat tombol <b>Share › Documents / Browser</b>, atau ketik <b>http://192.168.4.1</b> di Safari.<br/>
+                3. Di Android / Chrome, file <b>index.html</b> ini dapat dibuka langsung dengan sekali klik.
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+    }
+
+    root.innerHTML = html;
+    drawLedMatrix();
+  }
+
+  function renderToggle(title, desc, val, onClickExpr) {
+    return `
+      <div class="switch-row" onclick="${onClickExpr}" style="cursor:pointer">
+        <div><span>${title}</span><small>${desc}</small></div>
+        <div class="tgl ${val ? "on" : ""}"></div>
+      </div>
+    `;
+  }
+
+  function renderStepper(label, val, min, max, key, isTotal) {
+    return `
+      <div style="margin-bottom:8px">
+        <label class="lbl">${label}</label>
+        <div class="stepper">
+          <button class="stp-btn" onclick="stepKey('${key}', -1, ${min}, ${max}, ${!!isTotal})">−</button>
+          <div class="stp-val">${val}</div>
+          <button class="stp-btn" onclick="stepKey('${key}', 1, ${min}, ${max}, ${!!isTotal})">+</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderColorPicker(label, key) {
+    return `
+      <div class="color-card">
+        <div class="color-head">
+          <span>${label}</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <code id="hex_${key}" style="font-size:11px;color:#a7f3d0">${st[key]}</code>
+            <input type="color" value="${st[key]}" oninput="updColorLive('${key}', this.value.toUpperCase())" onchange="render()" />
+          </div>
+        </div>
+        <div class="swatches">
+          ${SWATCHES.map(c => `<div class="sw" style="background:${c}" onclick="upd('${key}', '${c}')"></div>`).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTrackOptions(selected) {
+    return ui.sdFiles.map(f => {
+      const lbl = trackLabels[f.trk] ? " — " + escHtml(trackLabels[f.trk]) : "";
+      return `<option value="${f.trk}" ${selected == f.trk ? "selected" : ""}>${f.code}${lbl}</option>`;
+    }).join("");
+  }
+
+  // ===================== STATE MUTATORS =====================
+  window.upd = function(key, val, skipRender) {
+    st[key] = val;
+    saveLocal(true);
+    if (!skipRender) render();
+    else {
+      // update counter live
+      drawLedMatrix();
+    }
+  };
+  window.updNum = function(key, val) {
+    st[key] = parseInt(val, 10) || 0;
+    saveLocal(true);
+    render();
+  };
+  window.updRangeLive = function(key, val, lblId, isBri) {
+    const v = parseInt(val, 10) || 0;
+    st[key] = v;
+    saveLocal(true);
+    const el = document.getElementById(lblId);
+    if (el) {
+      el.textContent = isBri ? (v + " (" + Math.round((v / 255) * 100) + "%)") : (v + " / 30 (" + Math.round((v / 30) * 100) + "%)");
+    }
+    drawLedMatrix();
+  };
+  window.updColorLive = function(key, val) {
+    st[key] = val;
+    saveLocal(true);
+    const hx = document.getElementById("hex_" + key);
+    if (hx) hx.textContent = val;
+    drawLedMatrix();
+  };
+  window.updFloat = function(key, val) {
+    st[key] = parseFloat(val) || 0;
+    saveLocal(true);
+    render();
+  };
+  window.stepKey = function(key, delta, min, max, isTotal) {
+    let v = (parseInt(st[key], 10) || 0) + delta;
+    if (v < min) v = min;
+    if (v > max) v = max;
+    st[key] = v;
+    if (isTotal) ui.sdFiles = buildSdFiles(v);
+    saveLocal(true);
+    render();
+  };
+  window.togglePreBit = function(bit) {
+    st.DF_PRE_MASK = (st.DF_PRE_MASK ^ (1 << bit)) & 31;
+    saveLocal(true);
+    render();
+  };
+  window.applyColorTheme = function(idx) {
+    const t = COLOR_THEMES[idx];
+    if (!t) return;
+    st.COL_JAM = t.j; st.COL_SHOLAT_N = t.sn; st.COL_SHOLAT_T = t.st; st.COL_INFO = t.i;
+    saveLocal(true);
+    render();
+  };
+  window.applyKalTheme = function(idx) {
+    const k = KAL_THEMES[idx];
+    if (!k) return;
+    st.COL_KAL_TXT = k.t; st.COL_KAL_FRM = k.f; st.COL_KAL_ACC = k.a; st.COL_KAL_SUB = k.s;
+    saveLocal(true);
+    render();
+  };
+  window.setTimerPreset = function(off, on) {
+    st.PWR_EN = 1; st.OFF_TIME = off; st.ON_TIME = on;
+    saveLocal(true);
+    render();
+  };
+  window.editTrackLabel = function(trk) {
+    const cur = trackLabels[trk] || "";
+    const val = prompt("Beri nama/label untuk Track " + String(trk).padStart(4,"0") + ".mp3:", cur);
+    if (val !== null) {
+      if (val.trim()) trackLabels[trk] = val.trim();
+      else delete trackLabels[trk];
+      saveTrackLabels();
+      render();
+    }
+  };
+  window.applyTemplate = function(idx) {
+    const sel = document.getElementById("tplTarget");
+    const target = sel ? sel.value : "CN1";
+    st[target] = ISLAMIC_TEMPLATES[idx];
+    saveLocal(true);
+    showToast("Teks dimasukkan ke " + target);
+  };
+  window.applyCity = function(idxStr) {
+    if (idxStr === "") return;
+    const c = CITIES[parseInt(idxStr, 10)];
+    if (!c) return;
+    st.LA = c[1]; st.LO = c[2]; st.AL = c[3]; st.TZ = c[4];
+    saveLocal(true);
+    render();
+    showToast("Lokasi diatur ke " + c[0]);
+  };
+  window.getPhoneGPS = function() {
+    if (!navigator.geolocation) {
+      showToast("Browser ini tidak mendukung GPS.", true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      st.LA = Number(pos.coords.latitude.toFixed(4));
+      st.LO = Number(pos.coords.longitude.toFixed(4));
+      if (pos.coords.altitude != null) st.AL = Math.round(pos.coords.altitude);
+      st.TZ = st.LO < 114 ? 7 : (st.LO < 126 ? 8 : 9);
+      saveLocal(true);
+      render();
+      showToast("Koordinat GPS HP berhasil diambil!");
+    }, () => {
+      showToast("Gagal mengambil GPS. Pastikan izin lokasi aktif.", true);
+    }, { enableHighAccuracy: true, timeout: 8000 });
+  };
+  window.resetDefaults = function() {
+    if (confirm("Kembalikan semua pengaturan di aplikasi ke default awal?")) {
+      st = Object.assign({}, DEFAULT_STATE);
+      ui.sdFiles = buildSdFiles(st.DF_TOTAL);
+      ui.dirty = false;
+      saveLocal(false);
+      updateDirtyBadge();
+      render();
+      showToast("Pengaturan dikembalikan ke default.");
+    }
+  };
+
+  // Quick Save Helpers
+  window.saveColorQuick = () => savePayloadToJWS({ COL_JAM: st.COL_JAM, COL_SHOLAT_N: st.COL_SHOLAT_N, COL_SHOLAT_T: st.COL_SHOLAT_T, COL_INFO: st.COL_INFO }, "Warna tampilan JWS diterapkan!");
+  window.saveFontQuick  = () => savePayloadToJWS({ FONT_JAM: st.FONT_JAM, FONT_SHOLAT: st.FONT_SHOLAT, FONT_INFO: st.FONT_INFO }, "Gaya font tampilan diterapkan!");
+  window.saveKalQuick   = () => savePayloadToJWS({ KAL_STYLE: st.KAL_STYLE, COL_KAL_TXT: st.COL_KAL_TXT, COL_KAL_FRM: st.COL_KAL_FRM, COL_KAL_ACC: st.COL_KAL_ACC, COL_KAL_SUB: st.COL_KAL_SUB }, "Kaligrafi & tema diterapkan!");
+  window.saveTimerQuick = () => savePayloadToJWS({ PWR_EN: st.PWR_EN, OFF_TIME: st.OFF_TIME, ON_TIME: st.ON_TIME }, "Pengaturan timer layar disimpan!");
+  window.saveAudioQuick = () => savePayloadToJWS({
+    DF_EN: st.DF_EN, DF_VOL: st.DF_VOL, DF_PRE_EN: st.DF_PRE_EN, DF_PRE_MIN: st.DF_PRE_MIN,
+    DF_PRE_MASK: st.DF_PRE_MASK,
+    DF_PRE_S1: (st.DF_PRE_MASK & 1) ? 1 : 0, DF_PRE_S4: (st.DF_PRE_MASK & 2) ? 1 : 0,
+    DF_PRE_S5: (st.DF_PRE_MASK & 4) ? 1 : 0, DF_PRE_S6: (st.DF_PRE_MASK & 8) ? 1 : 0, DF_PRE_S7: (st.DF_PRE_MASK & 16) ? 1 : 0,
+    DF_PRE_TRK: st.DF_PRE_TRK, DF_ADZ_TRK: st.DF_ADZ_TRK, DF_SUBUH_TRK: st.DF_SUBUH_TRK, DF_TOTAL: st.DF_TOTAL
+  }, "Pengaturan Adzan MP3 & MicroSD diterapkan!");
+
+  // ===================== INIT & TIMERS =====================
+  render();
+  checkJwsStatus(false);
+  setInterval(() => checkJwsStatus(false), 8000);
+  setInterval(() => {
+    ui.scrollX += 2;
+    drawLedMatrix();
+    const clk = document.getElementById("hpLiveClock");
+    if (clk) {
+      const d = new Date();
+      clk.textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    }
+  }, 140);
+
+})();
+</script>
+</body>
+</html>
